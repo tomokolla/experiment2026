@@ -220,14 +220,17 @@ timeline.push({
   }
 });
 
-// 性別（m / f / y キー）
+// 性別
 timeline.push({
-  type: 'html-keyboard-response',
-  stimulus: '<img src="sex_modified.PNG" class="inst-img">',
-  choices: ['m', 'f', 'y'],
+  type: 'survey-html-form',
+  html: '<img src="sex_modified.PNG" class="inst-img">' +
+        '<input type="text" name="participant_sex" ' +
+        'placeholder="ここへ入力してください..." required autofocus>',
+  button_label: '次へ',
   on_finish: function(d) {
-    var k = String.fromCharCode(d.key_press).toLowerCase();
-    var sex = k === 'm' ? '男性' : k === 'f' ? '女性' : '回答しない';
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    var k = (r.participant_sex || '').trim().toLowerCase();
+    var sex = k === 'm' ? '男性' : k === 'f' ? '女性' : k === 'y' ? '回答しない' : k;
     jsPsych.data.addProperties({participant_sex: sex});
   }
 });
