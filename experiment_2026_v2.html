@@ -257,18 +257,18 @@ var prac_trial = {
     prac_current = prac_queue[0];
     return '<img src="' + prac_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
-           '学習完了：<strong>E キー</strong>　　　' +
+           '学習完了：<strong>Enterキー</strong>　　　' +
            'もう一度学習する：<strong>スペースキー</strong>' +
            '</p>';
   },
-  choices: ['e', ' '],
+  choices: ['Enter', ' '],
   on_finish: function(d) {
-    var key = String.fromCharCode(d.key_press).toLowerCase();
+    var key = (d.key_press === 13) ? 'enter' : 'space';
     d.word_id      = prac_current.word_id;
     d.word         = prac_current.word;
     d.response_key = key;
     d.phase        = 'practice';
-    if (key === 'e') {
+    if (key === 'enter') {
       prac_learned.push(prac_current.word_id);
       prac_queue.shift();
     } else {
@@ -348,19 +348,19 @@ var main_trial = {
     return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
-           '学習完了：<strong>E キー</strong>　　　' +
+           '学習完了：<strong>Enterキー</strong>　　　' +
            'もう一度学習する：<strong>スペースバー</strong>' +
            '</p>' + msg;
   },
-  choices: ['e', ' '],
+  choices: ['Enter', ' '],
   post_trial_gap: 300,
   on_finish: function(d) {
-    var key = String.fromCharCode(d.key_press).toLowerCase();
+    var key = (d.key_press === 13) ? 'enter' : 'space';
     d.word_id      = main_current.word_id;
     d.word         = main_current.word;
     d.response_key = key;
     d.phase        = 'main_learning';
-    if (key === 'e') {
+    if (key === 'enter') {
       main_learned.push(main_current.word);
       main_queue.shift();
     } else {
