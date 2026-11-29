@@ -167,8 +167,8 @@ var RECALL_TEXT = {
   B: '語彙知識について，あなたが，忘れないようにしなければならないと思うことを具体的に3つ書いてください。'
 };
 var ROLE_SENTENCE = {
-  A: '今から学習する単語について，実用的な知識をできるだけ多く身につけたい。',
-  B: '今から学習する単語を，しっかり覚えて忘れないようにしなければならない。'
+  A: 'あなたは，今から学習する語彙を実用的に使える機会を得られるように，できるだけ沢山身につけます。',
+  B: 'あなたは，今から学習する語彙を実用的に使える機会を失わないように，できるだけ忘れないようにしなければならない。'
 };
 
 var timeline = [];
@@ -313,7 +313,7 @@ timeline.push({
   stimulus:
     '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
     '<p style="font-size:1.2em;line-height:2;">' + ROLE_SENTENCE[GROUP] + '</p>' +
-    '<p class="key-hint" style="margin-top:30px;">次へ進む：<strong>スペースキー</strong></p>' +
+    '<p class="key-hint" style="margin-top:30px;">これを3回読み，内容を理解したら，次に進んでください：<strong>スペースキー</strong></p>' +
     '</div>',
   choices: [' '],
   on_finish: function(d) { d.group = GROUP; d.phase = 'role_sentence'; }
