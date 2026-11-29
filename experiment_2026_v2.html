@@ -15,7 +15,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-survey-html-form.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-html-slider-response.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-call-function.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-preload.js"></script>
   <!-- CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/css/jspsych.css">
 
@@ -186,10 +185,33 @@ var PRELOAD_IMAGES = [
   .concat(MAIN_WORDS.map(function(w) { return w.test_image; }));
 
 timeline.push({
-  type: 'preload',
-  images: PRELOAD_IMAGES,
-  show_progress_bar: true,
-  message: '画像を準備しています。しばらくお待ちください…'
+  type: 'call-function',
+  async: true,
+  func: function(done) {
+    var el = jsPsych.getDisplayElement();
+    el.innerHTML =
+      '<p style="color:#ccc;text-align:center;margin-top:40vh;">' +
+      '画像を準備しています。しばらくお待ちください…</p>';
+    var urls = PRELOAD_IMAGES;
+    var remaining = urls.length;
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      done();
+    }
+    if (remaining === 0) { finish(); return; }
+    urls.forEach(function(src) {
+      var img = new Image();
+      img.onload = img.onerror = function() {
+        remaining--;
+        if (remaining <= 0) finish();
+      };
+      img.src = src;
+    });
+    // 安全装置：一部の画像が読み込めない場合でも8秒で強制的に先へ進む
+    setTimeout(finish, 8000);
+  }
 });
 
 // ── 1. 教示画面 1, 2 ────────────────────────────────────────
