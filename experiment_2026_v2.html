@@ -149,9 +149,27 @@ function inst_screen(img_src) {
 // タイムライン構築
 // ============================================================
 
-// ★要差し替え★ 想起課題用Googleフォームのリンク（Aタイプ／Bタイプ，別々のフォーム）
-var FORM_URL_A = 'https://forms.gle/vWTXRjWRePom7uwTA'; // Aタイプ（促進焦点）用フォーム
-var FORM_URL_B = 'https://forms.gle/Yr2og7nNPiQfpkCk6'; // Bタイプ（防止焦点）用フォーム
+// ── 0. URLパラメータからA/B条件を取得（例：...v2.html?group=A）──
+var urlParams = new URLSearchParams(window.location.search);
+var GROUP = (urlParams.get('group') || '').toUpperCase();
+if (GROUP !== 'A' && GROUP !== 'B') {
+  document.body.innerHTML =
+    '<div style="color:white;text-align:center;padding:60px 20px;font-size:1.2em;">' +
+    '正しいURLからアクセスしてください。<br>' +
+    '（URLの末尾に ?group=A または ?group=B が必要です）' +
+    '</div>';
+  throw new Error('Invalid or missing group parameter');
+}
+
+// 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
+var RECALL_TEXT = {
+  A: '語彙知識について，あなたが新しく身につけたいと思うことを具体的に3つ書いてください。',
+  B: '語彙知識について，あなたが，忘れないようにしなければならないと思うことを具体的に3つ書いてください。'
+};
+var ROLE_SENTENCE = {
+  A: '今から学習する単語について，実用的な知識をできるだけ多く身につけたい。',
+  B: '今から学習する単語を，しっかり覚えて忘れないようにしなければならない。'
+};
 
 var timeline = [];
 
@@ -263,39 +281,39 @@ timeline.push({
   }
 });
 
-// ── 5. 待機画面（全員の操作を一旦停止：Googleフォームで想起課題・学習前教示を実施） ──
-var WAIT_SCREEN_LOCK_SEC = 60; // ボタンが押せるようになるまでの秒数（即クリック防止）
+// ── 5. 想起課題・役割文（制御焦点プライミング；A/BはURLパラメータで決定） ──
 timeline.push({
-  type: 'html-button-response',
+  type: 'survey-html-form',
+  html:
+    '<p style="font-size:1.05em;line-height:1.8;max-width:700px;margin:0 auto 20px;">' +
+    RECALL_TEXT[GROUP] +
+    '</p>' +
+    '<input type="text" name="recall_1" placeholder="1つ目" required autofocus ' +
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<input type="text" name="recall_2" placeholder="2つ目" required ' +
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<input type="text" name="recall_3" placeholder="3つ目" required ' +
+      'style="display:block;width:80%;margin:10px auto;">',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    d.group    = GROUP;
+    d.phase    = 'recall_task';
+    d.recall_1 = r.recall_1 || '';
+    d.recall_2 = r.recall_2 || '';
+    d.recall_3 = r.recall_3 || '';
+  }
+});
+
+timeline.push({
+  type: 'html-keyboard-response',
   stimulus:
-    '<div id="wait-screen-content">' +
-    '<p style="font-size:1.1em;line-height:1.8;">' +
-    '操作練習は終了しました。<br>' +
-    'ここで一旦，操作を停止してください。<br>' +
-    '担当者の指示に従って，自分がAタイプかBタイプかを確認し，' +
-    '下のリンクから該当するフォームに入力してください。' +
-    '</p>' +
-    '<p style="margin-top:20px;">' +
-    '<a href="' + FORM_URL_A + '" target="_blank" style="color:yellow;font-size:1.1em;margin-right:30px;">Aタイプはこちら</a>' +
-    '<a href="' + FORM_URL_B + '" target="_blank" style="color:yellow;font-size:1.1em;">Bタイプはこちら</a>' +
-    '</p>' +
-    '<p style="font-size:0.95em;color:#ccc;margin-top:20px;">' +
-    'フォームの入力が終わったら，このページに戻って下のボタンを押してください。' +
-    '</p>' +
+    '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
+    '<p style="font-size:1.2em;line-height:2;">' + ROLE_SENTENCE[GROUP] + '</p>' +
+    '<p class="key-hint" style="margin-top:30px;">次へ進む：<strong>スペースキー</strong></p>' +
     '</div>',
-  choices: ['学習を開始する'],
-  button_html: '<button class="jspsych-btn" style="font-size:1.2em;padding:12px 28px;margin-top:24px;">%choice%</button>',
-  on_load: function() {
-    var btnWrap = document.querySelector('#jspsych-html-button-response-button-0');
-    if (!btnWrap) return;
-    btnWrap.style.display = 'none';
-    setTimeout(function() {
-      var content = document.querySelector('#wait-screen-content');
-      if (content) content.style.display = 'none';
-      btnWrap.style.display = '';
-    }, WAIT_SCREEN_LOCK_SEC * 1000);
-  },
-  on_finish: function(d) { d.phase = 'wait_screen'; }
+  choices: [' '],
+  on_finish: function(d) { d.group = GROUP; d.phase = 'role_sentence'; }
 });
 
 // ── 5.5 本試行前教示（待機・紙面課題の直後，本番開始の直前に提示） ──
