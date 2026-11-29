@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-survey-html-form.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-html-slider-response.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-call-function.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-preload.js"></script>
   <!-- CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/css/jspsych.css">
 
@@ -172,6 +173,24 @@ var ROLE_SENTENCE = {
 };
 
 var timeline = [];
+
+// ── 0.5 画像の事前読み込み（学習・テスト画面切替時のちらつき防止） ──
+var PRELOAD_IMAGES = [
+  'start_1.PNG', 'start_2.PNG',
+  'name_modified.PNG', 'age_modified.PNG', 'sex_modified.PNG', 'mail_modified.PNG',
+  'setumei_1_v2.PNG', 'setumei_2_v2.PNG',
+  'gakusyu_v2.PNG', 'JOL_modified.PNG', 'keisan_modified.PNG', 'test_modified.PNG'
+]
+  .concat(PRACTICE_WORDS.map(function(w) { return w.image_file; }))
+  .concat(MAIN_WORDS.map(function(w) { return w.image_file; }))
+  .concat(MAIN_WORDS.map(function(w) { return w.test_image; }));
+
+timeline.push({
+  type: 'preload',
+  images: PRELOAD_IMAGES,
+  show_progress_bar: true,
+  message: '画像を準備しています。しばらくお待ちください…'
+});
 
 // ── 1. 教示画面 1, 2 ────────────────────────────────────────
 timeline.push(inst_screen('start_1.PNG'));
