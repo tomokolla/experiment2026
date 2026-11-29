@@ -163,12 +163,12 @@ if (GROUP !== 'A' && GROUP !== 'B') {
 
 // 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
 var RECALL_TEXT = {
-  A: '語彙知識について，あなたが新しく身につけたいと思うことを具体的に3つ書いてください。',
-  B: '語彙知識について，あなたが，忘れないようにしなければならないと思うことを具体的に3つ書いてください。'
+  A: '語彙の学習について，あなたが新しく身につけたいと思うことを具体的に3つ書いてください。',
+  B: '語彙の学習について，あなたが，忘れないようにしなければならないと思うことを具体的に3つ書いてください。'
 };
 var ROLE_SENTENCE = {
   A: 'あなたは，今から学習する語彙を実用的に使える機会を得られるように，できるだけ沢山身につけます。',
-  B: 'あなたは，今から学習する語彙を実用的に使える機会を失わないように，できるだけ忘れないようにしなければならない。'
+  B: '今から学習する語彙が実用的に使えるための機会を失わないように，できるだけ忘れないよう学習しなければならない。'
 };
 
 var timeline = [];
@@ -225,7 +225,10 @@ timeline.push({
   type: 'survey-html-form',
   html: '<img src="name_modified.PNG" class="inst-img">' +
         '<input type="text" name="participant_name" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
+          '回答欄をクリックするとカーソルが表示されます' +
+        '</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -239,7 +242,10 @@ timeline.push({
   html: '<img src="mail_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" name="participant_mail" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
+          '回答欄をクリックするとカーソルが表示されます' +
+        '</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -253,7 +259,10 @@ timeline.push({
   html: '<img src="age_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" name="participant_age" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
+          '回答欄をクリックするとカーソルが表示されます' +
+        '</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -266,7 +275,10 @@ timeline.push({
   type: 'survey-html-form',
   html: '<img src="sex_modified.PNG" class="inst-img">' +
         '<input type="text" name="participant_sex" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
+          '回答欄をクリックするとカーソルが表示されます' +
+        '</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -337,7 +349,10 @@ timeline.push({
     '<input type="text" name="recall_2" placeholder="2つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
     '<input type="text" name="recall_3" placeholder="3つ目" required ' +
-      'style="display:block;width:80%;margin:10px auto;">',
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
+      '回答欄をクリックするとカーソルが表示されます' +
+    '</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
