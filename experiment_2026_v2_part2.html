@@ -194,6 +194,12 @@ var test_trial = {
            '</p>';
   },
   button_label: '次へ',
+  // 【2026/11/30追加】autofocus属性はjsPsychの画面差し替え（innerHTML）だと
+  // 効かないブラウザがあるため，表示後にJavaScriptから確実にフォーカスを当てる。
+  on_load: function() {
+    var el = document.querySelector('input[name="test_answer"]');
+    if (el) el.focus();
+  },
   on_finish: function(d) {
     var w = test_list[test_index];
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
