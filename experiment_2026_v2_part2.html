@@ -212,7 +212,13 @@ timeline.push({
 });
 
 // ── 4. 終了画面1：データ送信 ────────────────────────────────
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbzEgeGRiy6856TYC05_BEM4GXCuwufCS_INheoPvJwpEfDTyHBP6xMTmaOfWm4fGfjspA/exec';
+// 【2026/11/30修正】旧デプロイが403エラーを返すようになっていたため、
+// 新しいデプロイに差し替え。また、no-corsだと送信の成否を確認できず
+// 「送信完了」の表示だけが出て実際は届いていない事故が起きたため、
+// (1) 本当に届いたかをレスポンスで確認し、(2) 失敗時は自動で2回まで
+// 再送信し、(3) 成功・失敗にかかわらず必ずローカルにもバックアップを
+// 残すよう変更した。
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbxw5fGLUMmLxkmpwBWHhhpH_of15ONpO1EOECeLtMPlr4v3_5dMRN0D_c3Mmd58yE2FKg/exec';
 
 timeline.push({
   type: 'html-button-response',
@@ -230,17 +236,47 @@ timeline.push({
     'style="font-size:1.1em;padding:12px 28px;margin-top:10px;">%choice%</button>',
   on_finish: function() {
     var allData = jsPsych.data.get().values();
-    fetch(GAS_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(allData)
-    }).then(function() {
-      var el = document.getElementById('send-status');
+    var el = document.getElementById('send-status');
+
+    try {
+      localStorage.setItem('jspsych_backup_' + Date.now(), JSON.stringify(allData));
+    } catch (e) { /* 保存領域が無い等は無視 */ }
+
+    function sendOnce() {
+      return fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(allData)
+      }).then(function(res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      }).then(function(json) {
+        if (json.status !== 'success') throw new Error('bad response');
+      });
+    }
+
+    function attempt(n) {
+      return sendOnce().catch(function(err) {
+        if (n < 2) {
+          return new Promise(function(resolve) {
+            setTimeout(function() { resolve(attempt(n + 1)); }, 1500);
+          });
+        }
+        throw err;
+      });
+    }
+
+    if (el) el.textContent = '📤 送信中です…しばらくお待ちください。';
+
+    attempt(0).then(function() {
       if (el) el.textContent = '✅ 送信完了しました。次の画面へお進みください。';
     }).catch(function() {
-      var el = document.getElementById('send-status');
-      if (el) el.textContent = '⚠️ 送信に失敗しました。次の画面へお進みください。';
+      if (el) {
+        el.innerHTML = '⚠️ 送信に失敗しました。お手数ですが、この画面を担当者に見せてください（ファイルが自動保存されます）。';
+      }
+      try {
+        jsPsych.data.get().localSave('csv', 'backup_' + Date.now() + '.csv');
+      } catch (e2) { /* ignore */ }
     });
   }
 });
