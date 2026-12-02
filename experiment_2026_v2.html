@@ -160,6 +160,8 @@ if (GROUP !== 'A' && GROUP !== 'B') {
     '</div>';
   throw new Error('Invalid or missing group parameter');
 }
+// 【2026/12/02追加】A/B条件を全試行のデータに「group」として記録する
+jsPsych.data.addProperties({ group: GROUP });
 
 // 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
 var RECALL_TEXT = {
