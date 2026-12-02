@@ -225,6 +225,15 @@ timeline.push({
 // 再送信し、(3) 成功・失敗にかかわらず必ずローカルにもバックアップを
 // 残すよう変更した。
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxw5fGLUMmLxkmpwBWHhhpH_of15ONpO1EOECeLtMPlr4v3_5dMRN0D_c3Mmd58yE2FKg/exec';
+// 【2026/12/02修正】
+// (a) 送信先で「Partごとの新しいシート」と「学生1人1枚のCSVファイル（Googleドライブ）」の
+//     両方に保存する方式に変更（Apps Script側 apps_script/Code.gs と対応）。
+// (b) 11/30版は送信状況を表示する要素が、ボタンを押した時点で画面から消えていたため、
+//     「送信中」「完了」「失敗」の表示が参加者に一度も見えていなかった。送信を独立した
+//     画面にし、届いたことを確認できるまで次へ進まないようにした。
+// (c) 同じ送信IDを付けて送るので、再送信しても二重保存されない。
+var PART_LABEL = 'part2';
+var SUBMISSION_ID = PART_LABEL + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
 
 timeline.push({
   type: 'html-button-response',
@@ -234,56 +243,89 @@ timeline.push({
       '<p style="color:#ddd;margin-top:20px;">' +
         '下のボタンを押してデータを送信してください。' +
       '</p>' +
-      '<p id="send-status" style="color:yellow;margin-top:16px;font-size:0.95em;"></p>' +
     '</div>',
   choices: ['📤 データを送信する'],
   button_html:
     '<button class="jspsych-btn" ' +
-    'style="font-size:1.1em;padding:12px 28px;margin-top:10px;">%choice%</button>',
-  on_finish: function() {
-    var allData = jsPsych.data.get().values();
-    var el = document.getElementById('send-status');
+    'style="font-size:1.1em;padding:12px 28px;margin-top:10px;">%choice%</button>'
+});
 
+timeline.push({
+  type: 'call-function',
+  async: true,
+  func: function(done) {
+    var display = jsPsych.getDisplayElement();
+    var allData = jsPsych.data.get().values();
+    var payload = JSON.stringify({ part: PART_LABEL, submission_id: SUBMISSION_ID, data: allData });
+
+    // 端末内バックアップ（送信の成否に関わらず保存）
     try {
-      localStorage.setItem('jspsych_backup_' + Date.now(), JSON.stringify(allData));
+      localStorage.setItem('jspsych_backup_' + SUBMISSION_ID, payload);
     } catch (e) { /* 保存領域が無い等は無視 */ }
 
+    function show(html) {
+      display.innerHTML =
+        '<div style="text-align:center;padding:40px 20px;color:white;">' + html + '</div>';
+    }
+
     function sendOnce() {
-      return fetch(GAS_URL, {
+      var request = fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(allData)
+        body: payload
       }).then(function(res) {
         if (!res.ok) throw new Error('http ' + res.status);
         return res.json();
       }).then(function(json) {
         if (json.status !== 'success') throw new Error('bad response');
+        return json;
       });
+      // 30秒たっても返事がなければ失敗とみなす
+      var timeout = new Promise(function(resolve, reject) {
+        setTimeout(function() { reject(new Error('timeout')); }, 30000);
+      });
+      return Promise.race([request, timeout]);
     }
 
     function attempt(n) {
       return sendOnce().catch(function(err) {
-        if (n < 2) {
+        if (n < 3) {
           return new Promise(function(resolve) {
-            setTimeout(function() { resolve(attempt(n + 1)); }, 1500);
+            setTimeout(function() { resolve(attempt(n + 1)); }, 2000);
           });
         }
         throw err;
       });
     }
 
-    if (el) el.textContent = '📤 送信中です…しばらくお待ちください。';
+    function run() {
+      show('<p style="color:yellow;font-size:1.1em;">📤 送信中です…しばらくお待ちください。</p>' +
+           '<p style="color:#ddd;">この画面は閉じないでください。</p>');
+      attempt(0).then(function() {
+        show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>');
+        setTimeout(function() {
+          display.innerHTML = '';
+          done({ send_status: 'success', submission_id: SUBMISSION_ID });
+        }, 1500);
+      }).catch(function() {
+        try {
+          jsPsych.data.get().localSave('csv', 'backup_' + SUBMISSION_ID + '.csv');
+        } catch (e2) { /* ignore */ }
+        show('<p style="color:#ff8080;font-size:1.2em;">⚠️ 送信に失敗しました。</p>' +
+             '<p style="color:#ddd;">お手数ですが，手を挙げてこの画面を担当者に見せてください。</p>' +
+             '<p style="margin-top:24px;">' +
+               '<button id="retry-btn" class="jspsych-btn" style="margin:8px;">もう一度送信する</button>' +
+               '<button id="skip-btn" class="jspsych-btn" style="margin:8px;">担当者の指示で次へ進む</button>' +
+             '</p>');
+        document.getElementById('retry-btn').addEventListener('click', run);
+        document.getElementById('skip-btn').addEventListener('click', function() {
+          display.innerHTML = '';
+          done({ send_status: 'failed', submission_id: SUBMISSION_ID });
+        });
+      });
+    }
 
-    attempt(0).then(function() {
-      if (el) el.textContent = '✅ 送信完了しました。次の画面へお進みください。';
-    }).catch(function() {
-      if (el) {
-        el.innerHTML = '⚠️ 送信に失敗しました。お手数ですが、この画面を担当者に見せてください（ファイルが自動保存されます）。';
-      }
-      try {
-        jsPsych.data.get().localSave('csv', 'backup_' + Date.now() + '.csv');
-      } catch (e2) { /* ignore */ }
-    });
+    run();
   }
 });
 
