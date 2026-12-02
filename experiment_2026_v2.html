@@ -191,6 +191,11 @@ var ROLE_HTML = {
   A: 'あなたは，今から覚える単語を実際の場面で使えるように，<br>できる限り多くの単語を覚えるようにしてください。',
   B: 'あなたは，今から覚える単語が実際の場面で使えなくならないように，<br>できる限り単語を忘れないようにしてください。'
 };
+// 学習中の1秒表示用（冒頭の「あなたは，」を省く）
+var ROLE_FLASH_HTML = {
+  A: '今から覚える単語を実際の場面で使えるように，<br>できる限り多くの単語を覚えるようにしてください。',
+  B: '今から覚える単語が実際の場面で使えなくならないように，<br>できる限り単語を忘れないようにしてください。'
+};
 
 var timeline = [];
 
@@ -491,7 +496,7 @@ var role_flash = {
     type: 'html-keyboard-response',
     stimulus: function() {
       return '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
-             '<p style="font-size:1.2em;line-height:2;">' + ROLE_HTML[GROUP] + '</p></div>';
+             '<p style="font-size:1.2em;line-height:2;">' + ROLE_FLASH_HTML[GROUP] + '</p></div>';
     },
     choices: jsPsych.NO_KEYS,
     trial_duration: function() {
