@@ -711,6 +711,16 @@ timeline.push({
 // ============================================================
 // 実行
 // ============================================================
+// 【2026/12/02追加】実験日時の記録：学生がページを開いた日時（端末の時計）を
+// 「session_start」として全試行のデータに付ける（例：2026/12/06 10:48:13）。
+(function() {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date();
+  var stamp = d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+              pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  jsPsych.data.addProperties({ session_start: stamp });
+})();
+
 jsPsych.init({
   timeline: timeline,
   on_finish: function() {
