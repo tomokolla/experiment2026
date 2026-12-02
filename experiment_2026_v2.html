@@ -78,6 +78,19 @@
 <body>
 <script>
 
+// 【2026/12/02追加】日時を「2026/12/06 10:35:12」の形にする（端末の時計）
+function stampOf(ms) {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date(ms);
+  return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+         pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+// 各段階の開始・終了の時刻を，その人の全行に記録する
+function markTime(name, ms) {
+  var p = {}; p[name] = stampOf(ms || Date.now());
+  jsPsych.data.addProperties(p);
+}
+
 // ============================================================
 // 刺激データ
 // ============================================================
@@ -165,8 +178,8 @@ jsPsych.data.addProperties({ group: GROUP });
 
 // 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
 var RECALL_TEXT = {
-  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください。',
-  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください。'
+  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：英会話で有用な語彙）。',
+  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：英会話で必要な語彙）。'
 };
 var ROLE_SENTENCE = {
   A: 'あなたは，今から学習する語彙を実用的な場面で使える機会をより沢山享受するために，できる限り多くの語彙を覚えようと努力します。',
@@ -388,8 +401,26 @@ timeline.push({
     main_queue   = shuffle(MAIN_WORDS.slice());
     main_learned = [];
     main_start_t = Date.now();
+    markTime('learning_start', main_start_t);
   }
 });
+
+// 【2026/12/02修正】経過時間のお知らせ
+// 以前は新しい単語の画面が出たときにしか表示されなかったため，1つの画面に
+// とどまっていると表示されないことがあった。学習開始から4分ちょうど・6分ちょうどに，
+// そのとき出ている画面に7秒間表示する（画面が切り替わっても7秒間は表示を続ける）。
+var TIME_MSGS = [
+  { start: 240000, end: 247000, text: '4分経過しました。残り3分です。' },
+  { start: 360000, end: 367000, text: '残り時間あと1分です。' }
+];
+function timeMsgFor(elapsed) {
+  for (var i = 0; i < TIME_MSGS.length; i++) {
+    if (elapsed >= TIME_MSGS[i].start && elapsed < TIME_MSGS[i].end) return TIME_MSGS[i].text;
+  }
+  return '';
+}
+var main_msg_timer = null;
+var last_learn_end = null;
 
 // 本試行 1 試行ずつループ（7分タイマー付き）
 var main_trial = {
@@ -397,12 +428,8 @@ var main_trial = {
   stimulus: function() {
     main_current = main_queue[0];
     var elapsed = Date.now() - main_start_t;
-    var msg = '';
-    if (elapsed >= 238000 && elapsed < 245000) {
-      msg = '<p style="color:yellow;margin-top:8px;">4分経過しました。残り3分です。</p>';
-    } else if (elapsed >= 358000 && elapsed < 365000) {
-      msg = '<p style="color:yellow;margin-top:8px;">残り時間あと1分です。</p>';
-    }
+    var msg = '<p id="time-msg" style="color:yellow;margin-top:8px;min-height:1.4em;">' +
+              timeMsgFor(elapsed) + '</p>';
     var remaining = MAIN_WORDS.length - main_learned.length;
     return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
@@ -419,7 +446,16 @@ var main_trial = {
   trial_duration: function() {
     return Math.max(0, TIME_LIMIT_MS - (Date.now() - main_start_t));
   },
+  on_load: function() {
+    // 画面が出ている間，0.25秒ごとにお知らせの表示を更新する
+    main_msg_timer = setInterval(function() {
+      var el = document.getElementById('time-msg');
+      if (el) el.textContent = timeMsgFor(Date.now() - main_start_t);
+    }, 250);
+  },
   on_finish: function(d) {
+    clearInterval(main_msg_timer);
+    last_learn_end = Date.now();
     d.word_id      = main_current.word_id;
     d.word         = main_current.word;
     d.phase        = 'main_learning';
@@ -449,6 +485,12 @@ timeline.push({
   }
 });
 
+// 学習終了の時刻（最後の学習画面が終わった時刻）
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('learning_end', last_learn_end); }
+});
+
 // ── 6. JOL 教示 & 評定（全15語、順番通り） ─────────────────
 timeline.push({
   type: 'html-keyboard-response',
@@ -456,6 +498,12 @@ timeline.push({
   choices: [' '],
   response_ends_trial: true,
   post_trial_gap: 200
+});
+
+// JOL開始の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('jol_start'); }
 });
 
 for (var wi = 0; wi < MAIN_WORDS.length; wi++) {
@@ -488,6 +536,12 @@ for (var wi = 0; wi < MAIN_WORDS.length; wi++) {
     });
   })(MAIN_WORDS[wi]);
 }
+
+// JOL終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('jol_end'); }
+});
 
 // ── 7. 計算課題教示 & 課題（60秒） ──────────────────────────
 timeline.push(inst_screen('keisan_modified.PNG'));
@@ -549,6 +603,7 @@ timeline.push({
   func: function() {
     test_list  = shuffle(MAIN_WORDS.slice());
     test_index = 0;
+    markTime('test_start');
   }
 });
 
@@ -589,6 +644,12 @@ var test_trial = {
 timeline.push({
   timeline: [test_trial],
   loop_function: function() { return test_index < test_list.length; }
+});
+
+// テスト終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('test_end'); }
 });
 
 // ── 9. 終了画面1：データ送信 ────────────────────────────────

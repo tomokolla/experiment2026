@@ -67,6 +67,19 @@
 <body>
 <script>
 
+// 【2026/12/02追加】日時を「2026/12/06 10:35:12」の形にする（端末の時計）
+function stampOf(ms) {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date(ms);
+  return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+         pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+// 各段階の開始・終了の時刻を，その人の全行に記録する
+function markTime(name, ms) {
+  var p = {}; p[name] = stampOf(ms || Date.now());
+  jsPsych.data.addProperties(p);
+}
+
 // ============================================================
 // 刺激データ（1回目と同じ15語）
 // ============================================================
@@ -175,6 +188,7 @@ timeline.push({
   func: function() {
     test_list  = shuffle(MAIN_WORDS.slice());
     test_index = 0;
+    markTime('test_start');
   }
 });
 
@@ -215,6 +229,12 @@ var test_trial = {
 timeline.push({
   timeline: [test_trial],
   loop_function: function() { return test_index < test_list.length; }
+});
+
+// テスト終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('test_end'); }
 });
 
 // ── 4. 終了画面1：データ送信 ────────────────────────────────
