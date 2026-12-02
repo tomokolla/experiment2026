@@ -616,6 +616,15 @@ timeline.push({
   async: true,
   func: function(done) {
     var display = jsPsych.getDisplayElement();
+    // 【2026/12/02追加】終了時刻：「データを送信する」を押した日時（端末の時計）を
+    // 「session_end」として全試行のデータに付ける。
+    (function() {
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var d = new Date();
+      jsPsych.data.addProperties({ session_end:
+        d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) });
+    })();
     var allData = jsPsych.data.get().values();
     var payload = JSON.stringify({ part: PART_LABEL, submission_id: SUBMISSION_ID, data: allData });
 
