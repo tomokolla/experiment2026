@@ -142,7 +142,9 @@ var main_queue   = [];
 var main_learned = [];
 var main_current = null;
 var main_start_t = null;
-var TIME_LIMIT_MS = 420000; // 7分 = 420,000 ms
+var TIME_LIMIT_MS = 420000; // 7分 = 420,000 ms（役割文の表示時間を除いた学習時間の上限）
+// 【2026/12/02追加】役割文の表示時間の分だけ7分を延長する。ただし学習フェーズ全体は最大9分で打ち切る
+var HARD_LIMIT_MS = 540000; // 9分 = 540,000 ms
 
 var test_list  = [];
 var test_index = 0;
@@ -433,7 +435,15 @@ function timeMsgFor(elapsed) {
 var main_msg_timer = null;
 // 【2026/12/02追加】操作の強化：学習語が切り替わるたびに，役割文だけを短く表示する
 var ROLE_FLASH_MS = 1200;   // 表示時間（ミリ秒）。1.2秒（12/2変更）
-var main_screen_count = 0;  // これまでに出た学習画面の数（最初の単語の前には出さないため）
+var main_screen_count = 0;
+var flash_total = 0;        // 役割文を表示した時間の合計（ミリ秒）
+var flash_start = 0;
+// 役割文の時間を除いた学習の経過時間
+function learnElapsed() { return Date.now() - main_start_t - flash_total; }
+// 学習の残り時間（7分の残りと，9分の上限までの残りのうち短い方）
+function learnRemaining() {
+  return Math.min(TIME_LIMIT_MS - learnElapsed(), HARD_LIMIT_MS - (Date.now() - main_start_t));
+}  // これまでに出た学習画面の数（最初の単語の前には出さないため）
 var last_learn_end = null;
 
 // 本試行 1 試行ずつループ（7分タイマー付き）
@@ -441,7 +451,7 @@ var main_trial = {
   type: 'html-keyboard-response',
   stimulus: function() {
     main_current = main_queue[0];
-    var elapsed = Date.now() - main_start_t;
+    var elapsed = learnElapsed();
     var msg = '<p id="time-msg" style="color:yellow;margin-top:8px;min-height:1.4em;">' +
               timeMsgFor(elapsed) + '</p>';
     var remaining = MAIN_WORDS.length - main_learned.length;
@@ -458,13 +468,13 @@ var main_trial = {
   // 以前は単語の画面と画面の間でしか時間を確認しておらず，1つの画面にとどまると
   // 7分を超えて学習が続いていた。各画面の表示時間の上限を「7分までの残り時間」にする。
   trial_duration: function() {
-    return Math.max(0, TIME_LIMIT_MS - (Date.now() - main_start_t));
+    return Math.max(0, learnRemaining());
   },
   on_load: function() {
     // 画面が出ている間，0.25秒ごとにお知らせの表示を更新する
     main_msg_timer = setInterval(function() {
       var el = document.getElementById('time-msg');
-      if (el) el.textContent = timeMsgFor(Date.now() - main_start_t);
+      if (el) el.textContent = timeMsgFor(learnElapsed());
     }, 250);
   },
   on_finish: function(d) {
@@ -490,7 +500,7 @@ var main_trial = {
   }
 };
 
-// 役割文の短時間表示（7分の中に含める。7分に達したらそこで打ち切る）
+// 役割文の短時間表示（この時間は7分に含めず，その分を延長する。全体が9分に達したら打ち切る）
 var role_flash = {
   timeline: [{
     type: 'html-keyboard-response',
@@ -500,24 +510,29 @@ var role_flash = {
     },
     choices: jsPsych.NO_KEYS,
     trial_duration: function() {
-      return Math.max(0, Math.min(ROLE_FLASH_MS, TIME_LIMIT_MS - (Date.now() - main_start_t)));
+      return Math.max(0, Math.min(ROLE_FLASH_MS, HARD_LIMIT_MS - (Date.now() - main_start_t)));
     },
-    on_finish: function(d) { d.phase = 'role_flash'; last_learn_end = Date.now(); }
+    on_start: function() { flash_start = Date.now(); },
+    on_finish: function(d) {
+      d.phase = 'role_flash';
+      flash_total += Date.now() - flash_start;   // 表示した時間を合計に加える（この分だけ7分を延長）
+      last_learn_end = Date.now();
+    }
   }],
   conditional_function: function() {
-    return main_screen_count > 0 && (Date.now() - main_start_t) < TIME_LIMIT_MS;
+    return main_screen_count > 0 && learnRemaining() > 0;
   }
 };
-// 役割文の表示で7分に達した場合は，次の単語の画面を出さない
+// 9分の上限に達した場合は，次の単語の画面を出さない
 var main_step = {
   timeline: [main_trial],
-  conditional_function: function() { return (Date.now() - main_start_t) < TIME_LIMIT_MS; }
+  conditional_function: function() { return learnRemaining() > 0; }
 };
 
 timeline.push({
   timeline: [role_flash, main_step],
   loop_function: function() {
-    if ((Date.now() - main_start_t) >= TIME_LIMIT_MS) return false;
+    if (learnRemaining() <= 0) return false;
     if (main_learned.length >= MAIN_WORDS.length)     return false;
     if (main_queue.length === 0)                       return false;
     return true;
@@ -527,7 +542,11 @@ timeline.push({
 // 学習終了の時刻（最後の学習画面が終わった時刻）
 timeline.push({
   type: 'call-function',
-  func: function() { markTime('learning_end', last_learn_end); }
+  func: function() {
+    markTime('learning_end', last_learn_end);
+    // 役割文の表示時間の合計（秒）も全行に記録する
+    jsPsych.data.addProperties({ learning_flash_sec: Math.round(flash_total / 100) / 10 });
+  }
 });
 
 // ── 6. JOL 教示 & 評定（全15語、順番通り） ─────────────────
