@@ -433,7 +433,8 @@ function timeMsgFor(elapsed) {
   return '';
 }
 var main_msg_timer = null;
-// 【2026/12/02追加】操作の強化：学習語が切り替わるたびに，役割文だけを短く表示する
+// （12/2：単語間の役割文の短時間表示は廃止し，学習画面の上部に役割文を常に表示する方式に変更。
+//  以下の変数は表示時間の延長計算用に残しているが，短時間表示がないため延長は生じない）
 var ROLE_FLASH_MS = 1200;   // 表示時間（ミリ秒）。1.2秒（12/2変更）
 var main_screen_count = 0;
 var flash_total = 0;        // 役割文を表示した時間の合計（ミリ秒）
@@ -456,6 +457,8 @@ var main_trial = {
               timeMsgFor(elapsed) + '</p>';
     var remaining = MAIN_WORDS.length - main_learned.length;
     return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
+           // 【2026/12/02変更】役割文を学習画面の上部（黒い部分）に常に表示する
+           '<p class="role-on-card" style="color:white;font-size:1.05em;line-height:1.7;margin:4px 0 12px;">' + ROLE_FLASH_HTML[GROUP] + '</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
            '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
@@ -500,29 +503,6 @@ var main_trial = {
   }
 };
 
-// 役割文の短時間表示（この時間は7分に含めず，その分を延長する。全体が9分に達したら打ち切る）
-var role_flash = {
-  timeline: [{
-    type: 'html-keyboard-response',
-    stimulus: function() {
-      return '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
-             '<p style="font-size:1.2em;line-height:2;">' + ROLE_FLASH_HTML[GROUP] + '</p></div>';
-    },
-    choices: jsPsych.NO_KEYS,
-    trial_duration: function() {
-      return Math.max(0, Math.min(ROLE_FLASH_MS, HARD_LIMIT_MS - (Date.now() - main_start_t)));
-    },
-    on_start: function() { flash_start = Date.now(); },
-    on_finish: function(d) {
-      d.phase = 'role_flash';
-      flash_total += Date.now() - flash_start;   // 表示した時間を合計に加える（この分だけ7分を延長）
-      last_learn_end = Date.now();
-    }
-  }],
-  conditional_function: function() {
-    return main_screen_count > 0 && learnRemaining() > 0;
-  }
-};
 // 9分の上限に達した場合は，次の単語の画面を出さない
 var main_step = {
   timeline: [main_trial],
@@ -530,7 +510,7 @@ var main_step = {
 };
 
 timeline.push({
-  timeline: [role_flash, main_step],
+  timeline: [main_step],
   loop_function: function() {
     if (learnRemaining() <= 0) return false;
     if (main_learned.length >= MAIN_WORDS.length)     return false;
@@ -544,8 +524,6 @@ timeline.push({
   type: 'call-function',
   func: function() {
     markTime('learning_end', last_learn_end);
-    // 役割文の表示時間の合計（秒）も全行に記録する
-    jsPsych.data.addProperties({ learning_flash_sec: Math.round(flash_total / 100) / 10 });
   }
 });
 
