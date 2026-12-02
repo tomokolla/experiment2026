@@ -456,9 +456,9 @@ var main_trial = {
     var msg = '<p id="time-msg" style="color:yellow;margin-top:8px;min-height:1.4em;">' +
               timeMsgFor(elapsed) + '</p>';
     var remaining = MAIN_WORDS.length - main_learned.length;
-    return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
-           // 【2026/12/02変更】役割文を学習画面の上部（黒い部分）に常に表示する
-           '<p class="role-on-card" style="color:white;font-size:1.05em;line-height:1.7;margin:4px 0 12px;">' + ROLE_FLASH_HTML[GROUP] + '</p>' +
+    // 【2026/12/02変更】役割文を学習画面の最上部（「残り○語」の上）に常に表示する
+    return '<p class="role-on-card" style="color:white;font-size:1.05em;line-height:1.7;margin:0 0 12px;">' + ROLE_FLASH_HTML[GROUP] + '</p>' +
+           '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
            '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
