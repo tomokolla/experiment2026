@@ -413,12 +413,23 @@ var main_trial = {
   },
   choices: ['Enter', ' '],
   post_trial_gap: 300,
+  // 【2026/12/02修正】学習開始からきっかり7分で終了させる。
+  // 以前は単語の画面と画面の間でしか時間を確認しておらず，1つの画面にとどまると
+  // 7分を超えて学習が続いていた。各画面の表示時間の上限を「7分までの残り時間」にする。
+  trial_duration: function() {
+    return Math.max(0, TIME_LIMIT_MS - (Date.now() - main_start_t));
+  },
   on_finish: function(d) {
-    var key = (d.key_press === 13) ? 'enter' : 'space';
     d.word_id      = main_current.word_id;
     d.word         = main_current.word;
-    d.response_key = key;
     d.phase        = 'main_learning';
+    // 7分になって画面が自動で終わった場合（キーは押されていない）
+    if (d.key_press === null || d.key_press === undefined) {
+      d.response_key = 'timeout';
+      return;
+    }
+    var key = (d.key_press === 13) ? 'enter' : 'space';
+    d.response_key = key;
     if (key === 'enter') {
       main_learned.push(main_current.word);
       main_queue.shift();
