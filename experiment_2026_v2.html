@@ -242,7 +242,7 @@ timeline.push({
         '<input type="text" name="participant_name" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックするとカーソルが表示されます' +
+          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
         '</p>',
   button_label: '次へ',
   on_finish: function(d) {
@@ -259,7 +259,7 @@ timeline.push({
         '<input type="text" name="participant_mail" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックするとカーソルが表示されます' +
+          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
         '</p>',
   button_label: '次へ',
   on_finish: function(d) {
@@ -276,7 +276,7 @@ timeline.push({
         '<input type="text" name="participant_age" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックするとカーソルが表示されます' +
+          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
         '</p>',
   button_label: '次へ',
   on_finish: function(d) {
@@ -292,7 +292,7 @@ timeline.push({
         '<input type="text" name="participant_sex" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックするとカーソルが表示されます' +
+          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
         '</p>',
   button_label: '次へ',
   on_finish: function(d) {
@@ -325,8 +325,8 @@ var prac_trial = {
     prac_current = prac_queue[0];
     return '<img src="' + prac_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
-           '学習完了：<strong>Enterキー</strong>　　　' +
-           'もう一度学習する：<strong>スペースキー</strong>' +
+           '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enterキー</strong></span>' +
            '</p>';
   },
   choices: ['Enter', ' '],
@@ -366,7 +366,7 @@ timeline.push({
     '<input type="text" name="recall_3" placeholder="3つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
     '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-      '回答欄をクリックするとカーソルが表示されます' +
+      '回答欄をクリックまたはTabキーでカーソルが表示されます' +
     '</p>',
   button_label: '次へ',
   on_finish: function(d) {
@@ -434,8 +434,8 @@ var main_trial = {
     return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
-           '学習完了：<strong>Enterキー</strong>　　　' +
-           'もう一度学習する：<strong>スペースバー</strong>' +
+           '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enterキー</strong></span>' +
            '</p>' + msg;
   },
   choices: ['Enter', ' '],
@@ -619,7 +619,7 @@ var test_trial = {
            '<input type="text" name="test_answer" ' +
              'placeholder="ここへ入力してください..." autofocus>' +
            '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-             '解答欄をクリックするとカーソルが表示されます' +
+             '解答欄をクリックまたはTabキーでカーソルが表示されます' +
            '</p>';
   },
   button_label: '次へ',
