@@ -327,21 +327,51 @@ timeline.push({
       });
     }
 
+    // 端末に保存するファイル名：パート_氏名_日付_時刻.csv
+    var FILE_NAME = (function() {
+      var nm = String((allData[0] && allData[0].participant_name) || 'noname')
+                 .replace(/[\\\/:*?"<>|\s]/g, '').slice(0, 30) || 'noname';
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      var d = new Date();
+      return PART_LABEL + '_' + nm + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+             '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.csv';
+    })();
+    function saveLocal() {
+      try { jsPsych.data.get().localSave('csv', FILE_NAME); } catch (e) { /* ignore */ }
+    }
+    // 保存後の案内（もう一度保存するボタン付き）
+    function showSaved(onNext, nextLabel) {
+      show('<p style="color:#7CFC00;font-size:1.1em;">📁 ファイルを保存しました</p>' +
+           '<p style="color:white;font-size:1.1em;margin-top:8px;"><b>' + FILE_NAME + '</b></p>' +
+           '<p style="color:#ddd;margin-top:16px;">保存先は，ふつうは「ダウンロード」フォルダです。<br>このファイルを，担当者の指示に従って送ってください。</p>' +
+           '<p style="margin-top:20px;">' +
+             '<button id="resave-btn" class="jspsych-btn" style="margin:8px;">もう一度保存する</button>' +
+             '<button id="next-btn" class="jspsych-btn" style="margin:8px;">' + nextLabel + '</button>' +
+           '</p>');
+      document.getElementById('resave-btn').addEventListener('click', saveLocal);
+      document.getElementById('next-btn').addEventListener('click', onNext);
+    }
+
     function run() {
       show('<p style="color:yellow;font-size:1.1em;">📤 送信中です…しばらくお待ちください。</p>' +
            '<p style="color:#ddd;">この画面は閉じないでください。</p>');
       attempt(0).then(function() {
-        show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>');
-        setTimeout(function() {
-          display.innerHTML = '';
-          done({ send_status: 'success', submission_id: SUBMISSION_ID });
-        }, 1500);
+        // 【2026/12/02追加】3つ目の保存先：学生の端末にもCSVを保存させる（ボタンを押して保存）
+        show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>' +
+             '<p style="color:#ddd;margin-top:16px;">続けて，下のボタンを押して，<br>データのファイルをこの端末に保存してください。</p>' +
+             '<p style="margin-top:20px;"><button id="save-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 28px;">📥 データファイルを保存する</button></p>');
+        document.getElementById('save-btn').addEventListener('click', function() {
+          saveLocal();
+          showSaved(function() {
+            display.innerHTML = '';
+            done({ send_status: 'success', submission_id: SUBMISSION_ID, local_file: FILE_NAME });
+          }, '次へ進む');
+        });
       }).catch(function() {
-        try {
-          jsPsych.data.get().localSave('csv', 'backup_' + SUBMISSION_ID + '.csv');
-        } catch (e2) { /* ignore */ }
+        saveLocal();
         show('<p style="color:#ff8080;font-size:1.2em;">⚠️ 送信に失敗しました。</p>' +
              '<p style="color:#ddd;">お手数ですが，手を挙げてこの画面を担当者に見せてください。</p>' +
+             '<p style="color:#ddd;">データのファイル（<b>' + FILE_NAME + '</b>）は，この端末に保存されています。</p>' +
              '<p style="margin-top:24px;">' +
                '<button id="retry-btn" class="jspsych-btn" style="margin:8px;">もう一度送信する</button>' +
                '<button id="skip-btn" class="jspsych-btn" style="margin:8px;">担当者の指示で次へ進む</button>' +
