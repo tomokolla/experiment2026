@@ -182,8 +182,9 @@ var RECALL_TEXT = {
   B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：英会話で必要な語彙）。'
 };
 var ROLE_SENTENCE = {
-  A: 'あなたは，今から学習する語彙を実用的な場面で使える機会をより沢山享受するために，できる限り多くの語彙を覚えようと努力します。',
-  B: 'あなたは，今から学習する語彙が実用的な場面で使う機会を失わないように，できる限り語彙を忘れないようにしなければならない。'
+  // 【2026/12/02修正】役割文を変更
+  A: 'あなたは今から覚える単語を実際の場面で使えるように，できる限り多くの単語を覚えるようにしてください。',
+  B: 'あなたは，今から覚える単語が実際の場面で使えなくならないように，できる限り単語を忘れないようにしてください。'
 };
 
 var timeline = [];
@@ -420,6 +421,9 @@ function timeMsgFor(elapsed) {
   return '';
 }
 var main_msg_timer = null;
+// 【2026/12/02追加】操作の強化：学習語が切り替わるたびに，役割文だけを短く表示する
+var ROLE_FLASH_MS = 1000;   // 表示時間（ミリ秒）。0.5秒にする場合は 500
+var main_screen_count = 0;  // これまでに出た学習画面の数（最初の単語の前には出さないため）
 var last_learn_end = null;
 
 // 本試行 1 試行ずつループ（7分タイマー付き）
@@ -456,6 +460,7 @@ var main_trial = {
   on_finish: function(d) {
     clearInterval(main_msg_timer);
     last_learn_end = Date.now();
+    main_screen_count++;
     d.word_id      = main_current.word_id;
     d.word         = main_current.word;
     d.phase        = 'main_learning';
@@ -475,8 +480,32 @@ var main_trial = {
   }
 };
 
-timeline.push({
+// 役割文の短時間表示（7分の中に含める。7分に達したらそこで打ち切る）
+var role_flash = {
+  timeline: [{
+    type: 'html-keyboard-response',
+    stimulus: function() {
+      return '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
+             '<p style="font-size:1.2em;line-height:2;">' + ROLE_SENTENCE[GROUP] + '</p></div>';
+    },
+    choices: jsPsych.NO_KEYS,
+    trial_duration: function() {
+      return Math.max(0, Math.min(ROLE_FLASH_MS, TIME_LIMIT_MS - (Date.now() - main_start_t)));
+    },
+    on_finish: function(d) { d.phase = 'role_flash'; last_learn_end = Date.now(); }
+  }],
+  conditional_function: function() {
+    return main_screen_count > 0 && (Date.now() - main_start_t) < TIME_LIMIT_MS;
+  }
+};
+// 役割文の表示で7分に達した場合は，次の単語の画面を出さない
+var main_step = {
   timeline: [main_trial],
+  conditional_function: function() { return (Date.now() - main_start_t) < TIME_LIMIT_MS; }
+};
+
+timeline.push({
+  timeline: [role_flash, main_step],
   loop_function: function() {
     if ((Date.now() - main_start_t) >= TIME_LIMIT_MS) return false;
     if (main_learned.length >= MAIN_WORDS.length)     return false;
