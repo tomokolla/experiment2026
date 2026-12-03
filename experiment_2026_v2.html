@@ -678,6 +678,8 @@ var test_trial = {
            '<p style="color:#ddd;font-size:0.9em;margin-bottom:8px;">' +
              '下線部分（２文字分）のスペルをキー入力し，単語を完成してください' +
            '</p>' +
+           // 【2026/12/03追加】日本語入力の予測変換で以前の答えが出ないよう，半角英数での入力を指示
+           '<p style="color:yellow;font-size:0.9em;margin-bottom:8px;">※ 半角英数で入力してください</p>' +
            '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="test_answer" ' +
              'placeholder="ここへ入力してください..." autofocus>' +
            '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
