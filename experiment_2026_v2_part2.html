@@ -155,6 +155,11 @@ timeline.push({
 // 名前
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じお名前を入力してください</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_name" ' +
         'placeholder="ここへ入力してください..." required autofocus>',
@@ -168,6 +173,11 @@ timeline.push({
 // メール
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じメールアドレスを入力してください</p>' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +

@@ -251,6 +251,11 @@ timeline.push(inst_screen('start_2.PNG'));
 // 名前
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<img src="name_modified.PNG" class="inst-img">' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_name" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
@@ -267,6 +272,11 @@ timeline.push({
 // メール
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<img src="mail_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +
@@ -284,6 +294,11 @@ timeline.push({
 // 年齢
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<img src="age_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_age" ' +
@@ -301,6 +316,11 @@ timeline.push({
 // 性別
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html: '<img src="sex_modified.PNG" class="inst-img">' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_sex" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
@@ -368,6 +388,11 @@ timeline.push({
 // ── 5. 想起課題・役割文（制御焦点プライミング；A/BはURLパラメータで決定） ──
 timeline.push({
   type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+  },
   html:
     '<p style="font-size:1.05em;line-height:1.8;max-width:700px;margin:0 auto 20px;">' +
     RECALL_TEXT[GROUP] +
