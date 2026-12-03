@@ -433,10 +433,10 @@ function timeMsgFor(elapsed) {
   return '';
 }
 var main_msg_timer = null;
-// 【2026/12/03変更】操作の強化：学習画面が4枚終わるごとに，役割文だけを1.5秒表示する。
+// 【2026/12/03変更】操作の強化：学習画面が5枚終わるごとに，役割文だけを2秒表示する。
 // 表示した時間は7分に含めず，その分を延長する（学習フェーズ全体は最大9分で打ち切る）
-var ROLE_FLASH_MS = 1500;   // 役割文の表示時間（ミリ秒）。1.5秒（12/3変更）
-var ROLE_FLASH_EVERY = 4;   // 学習画面が何枚終わるごとに役割文を表示するか（12/3変更）
+var ROLE_FLASH_MS = 2000;   // 役割文の表示時間（ミリ秒）。2秒（12/3変更）
+var ROLE_FLASH_EVERY = 5;   // 学習画面が何枚終わるごとに役割文を表示するか（12/3変更）
 var main_screen_count = 0;
 var flash_total = 0;        // 役割文を表示した時間の合計（ミリ秒）
 var flash_start = 0;
@@ -502,7 +502,7 @@ var main_trial = {
   }
 };
 
-// 役割文の表示（学習画面4枚ごと）
+// 役割文の表示（学習画面5枚ごと）
 var role_flash = {
   timeline: [{
     type: 'html-keyboard-response',
