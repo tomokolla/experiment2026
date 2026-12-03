@@ -682,9 +682,8 @@ var test_trial = {
            '<p style="color:yellow;font-size:0.9em;margin-bottom:8px;">※ 半角英数で入力してください</p>' +
            '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="test_answer" ' +
              'placeholder="ここへ入力してください..." autofocus>' +
-           '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-             '解答欄をクリックまたはTabキーでカーソルが表示されます' +
-           '</p>';
+           // 【2026/12/03変更】カーソルは自動で入るため案内を簡略化し，「次へ」ボタンは隠してEnterキーで進む
+           '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enterキーで次へ進みます</p>';
   },
   button_label: '次へ',
   // 【2026/11/30追加】autofocus属性はjsPsychの画面差し替え（innerHTML）だと
@@ -692,6 +691,9 @@ var test_trial = {
   on_load: function() {
     var el = document.querySelector('input[name="test_answer"]');
     if (el) el.focus();
+    // 「次へ」ボタンは画面外へ移す（Enterキーでの送信は働くよう，削除はしない）
+    var btn = document.getElementById('jspsych-survey-html-form-next');
+    if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
   },
   on_finish: function(d) {
     var w = test_list[test_index];
