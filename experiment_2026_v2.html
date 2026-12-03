@@ -339,7 +339,7 @@ var prac_trial = {
     return '<img src="' + prac_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
            '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
-           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enterキー</strong></span>' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enter（return）キー</strong></span>' +
            '</p>';
   },
   choices: ['Enter', ' '],
@@ -461,7 +461,7 @@ var main_trial = {
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
            '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
-           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enterキー</strong></span>' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enter（return）キー</strong></span>' +
            '</p>' + msg;
   },
   choices: ['Enter', ' '],
@@ -683,7 +683,7 @@ var test_trial = {
            '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="test_answer" ' +
              'placeholder="ここへ入力してください..." autofocus>' +
            // 【2026/12/03変更】カーソルは自動で入るため案内を簡略化し，「次へ」ボタンは隠してEnterキーで進む
-           '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enterキーで次へ進みます</p>';
+           '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>';
   },
   button_label: '次へ',
   // 【2026/11/30追加】autofocus属性はjsPsychの画面差し替え（innerHTML）だと
