@@ -433,9 +433,10 @@ function timeMsgFor(elapsed) {
   return '';
 }
 var main_msg_timer = null;
-// （12/2：単語間の役割文の短時間表示は廃止し，学習画面の上部に役割文を常に表示する方式に変更。
-//  以下の変数は表示時間の延長計算用に残しているが，短時間表示がないため延長は生じない）
-var ROLE_FLASH_MS = 1200;   // 表示時間（ミリ秒）。1.2秒（12/2変更）
+// 【2026/12/03変更】操作の強化：学習画面が4枚終わるごとに，役割文だけを1.5秒表示する。
+// 表示した時間は7分に含めず，その分を延長する（学習フェーズ全体は最大9分で打ち切る）
+var ROLE_FLASH_MS = 1500;   // 役割文の表示時間（ミリ秒）。1.5秒（12/3変更）
+var ROLE_FLASH_EVERY = 4;   // 学習画面が何枚終わるごとに役割文を表示するか（12/3変更）
 var main_screen_count = 0;
 var flash_total = 0;        // 役割文を表示した時間の合計（ミリ秒）
 var flash_start = 0;
@@ -456,9 +457,7 @@ var main_trial = {
     var msg = '<p id="time-msg" style="color:yellow;margin-top:8px;min-height:1.4em;">' +
               timeMsgFor(elapsed) + '</p>';
     var remaining = MAIN_WORDS.length - main_learned.length;
-    // 【2026/12/02変更】役割文を学習画面の最上部（「残り○語」の上）に常に表示する
-    return '<p class="role-on-card" style="color:white;font-size:1.05em;line-height:1.7;margin:0 0 12px;">' + ROLE_FLASH_HTML[GROUP] + '</p>' +
-           '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
+    return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
            '<img src="' + main_current.image_file + '" class="learn-img">' +
            '<p class="key-hint">' +
            '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
@@ -503,6 +502,30 @@ var main_trial = {
   }
 };
 
+// 役割文の表示（学習画面4枚ごと）
+var role_flash = {
+  timeline: [{
+    type: 'html-keyboard-response',
+    stimulus: function() {
+      return '<div style="text-align:center;padding:40px 20px;max-width:900px;margin:0 auto;">' +
+             '<p style="font-size:1.5em;line-height:1.9;">' + ROLE_FLASH_HTML[GROUP] + '</p></div>';
+    },
+    choices: jsPsych.NO_KEYS,
+    trial_duration: function() {
+      return Math.max(0, Math.min(ROLE_FLASH_MS, HARD_LIMIT_MS - (Date.now() - main_start_t)));
+    },
+    on_start: function() { flash_start = Date.now(); },
+    on_finish: function(d) {
+      d.phase = 'role_flash';
+      flash_total += Date.now() - flash_start;   // 表示した時間を合計に加える（この分だけ7分を延長）
+      last_learn_end = Date.now();
+    }
+  }],
+  conditional_function: function() {
+    return main_screen_count > 0 && main_screen_count % ROLE_FLASH_EVERY === 0 && learnRemaining() > 0;
+  }
+};
+
 // 9分の上限に達した場合は，次の単語の画面を出さない
 var main_step = {
   timeline: [main_trial],
@@ -510,7 +533,7 @@ var main_step = {
 };
 
 timeline.push({
-  timeline: [main_step],
+  timeline: [role_flash, main_step],
   loop_function: function() {
     if (learnRemaining() <= 0) return false;
     if (main_learned.length >= MAIN_WORDS.length)     return false;
@@ -524,6 +547,8 @@ timeline.push({
   type: 'call-function',
   func: function() {
     markTime('learning_end', last_learn_end);
+    // 役割文の表示時間の合計（秒）も全行に記録する
+    jsPsych.data.addProperties({ learning_flash_sec: Math.round(flash_total / 100) / 10 });
   }
 });
 
