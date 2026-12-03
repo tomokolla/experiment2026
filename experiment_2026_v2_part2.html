@@ -370,9 +370,11 @@ timeline.push({
       show('<p style="color:#7CFC00;font-size:1.2em;">📁 ファイルを保存しました。</p>' +
            '<p style="color:#ddd;margin-top:12px;">「次へ進む」をクリックしてください。</p>' +
            '<p style="margin-top:20px;">' +
-             '<button id="resave-btn" class="jspsych-btn" style="margin:8px;">もう一度保存する</button>' +
-             '<button id="next-btn" class="jspsych-btn" style="margin:8px;">' + nextLabel + '</button>' +
-           '</p>');
+             '<button id="next-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 32px;">' + nextLabel + '</button>' +
+           '</p>' +
+           // 【2026/12/03変更】たいていは保存できているため「次へ進む」を中央に，再保存は離して下に小さく置く
+           '<p style="margin-top:60px;color:#aaa;font-size:0.85em;">保存できなかった場合は</p>' +
+           '<p><button id="resave-btn" class="jspsych-btn" style="font-size:0.85em;padding:6px 16px;">もう一度保存する</button></p>');
       document.getElementById('resave-btn').addEventListener('click', saveLocal);
       document.getElementById('next-btn').addEventListener('click', onNext);
     }
@@ -383,7 +385,7 @@ timeline.push({
       attempt(0).then(function() {
         // 【2026/12/02追加】3つ目の保存先：学生の端末にもCSVを保存させる（ボタンを押して保存）
         show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>' +
-             '<p style="color:#ddd;margin-top:16px;">続けて，下のボタンを押して，<br>データのファイルをこの端末に保存してください。</p>' +
+             '<p style="color:#ddd;margin-top:16px;">下のボタンを押して，ファイルを「ダウンロード」フォルダに保存してください。</p>' +
              '<p style="margin-top:20px;"><button id="save-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 28px;">📥 データファイルを保存する</button></p>');
         document.getElementById('save-btn').addEventListener('click', function() {
           saveLocal();
