@@ -255,13 +255,16 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<img src="name_modified.PNG" class="inst-img">' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_name" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
-        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
-        '</p>',
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -276,14 +279,17 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<img src="mail_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
-        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
-        '</p>',
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -298,14 +304,17 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<img src="age_modified.PNG" class="inst-img">' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_age" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
-        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
-        '</p>',
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -320,13 +329,16 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<img src="sex_modified.PNG" class="inst-img">' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_sex" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
-        '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-          '回答欄をクリックまたはTabキーでカーソルが表示されます' +
-        '</p>',
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -392,6 +404,11 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html:
     '<p style="font-size:1.05em;line-height:1.8;max-width:700px;margin:0 auto 20px;">' +
@@ -403,9 +420,7 @@ timeline.push({
       'style="display:block;width:80%;margin:10px auto;">' +
     '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_3" placeholder="3つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
-    '<p style="color:#aaa;font-size:0.8em;margin-top:6px;">' +
-      '回答欄をクリックまたはTabキーでカーソルが表示されます' +
-    '</p>',
+    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Tab キーで次の欄へ移ります。3つ書いたら Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;

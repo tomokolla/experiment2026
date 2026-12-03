@@ -159,10 +159,16 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じお名前を入力してください</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_name" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -177,11 +183,17 @@ timeline.push({
   on_load: function() {
     var el = document.querySelector('#jspsych-content input[type="text"]');
     if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
   },
   html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じメールアドレスを入力してください</p>' +
         '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
         '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +
-        'placeholder="ここへ入力してください..." required autofocus>',
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
