@@ -201,6 +201,116 @@ timeline.push({
   }
 });
 
+// ── 2.5 質問紙（遅延テストの前） ───────────────────────────
+// 【2026/12/06追加】Googleフォームの代わりに，質問紙をプログラム内で実施する。
+// 1画面1項目。1〜7のボタンを押すとすぐ次の項目へ進む。回答は遅延テストと同じデータに
+// 保存される（phase='questionnaire'，q_id＝項目番号，q_value＝1〜7，rt＝回答時間）。
+// 順番：全体の前置き → ブロックA（学習する理由，6項目）→ ブロックB（学習するときの様子，6項目）
+//       → 制御焦点尺度（防止焦点 b1〜b9 → 促進焦点 s1〜s9，従来の調査と同じ順）
+var Q_SCALE_NOTE = '1＝全くあてはまらない　…　7＝非常にあてはまる';
+
+var Q_BLOCKS = [
+  { block: 'A',
+    lead: 'あなたが英単語を学習するのはなぜですか。<br>次の理由がどのくらいあてはまるかを答えてください。',
+    items: [
+      { id: 'A1_IM5',  text: '英単語を学習するのが好きだから' },
+      { id: 'A2_ID1',  text: '英単語は役に立つから' },
+      { id: 'A3_ID3',  text: '将来、英単語が必要になるから' },
+      { id: 'A4_NEED', text: '理由は何であれ、現実的に自分にとって必要だから' },
+      { id: 'A5_IM1',  text: '英単語を学習するのは楽しいから' },
+      { id: 'A6_ID5',  text: '英単語を身につけることが大切だから' }
+    ] },
+  { block: 'B',
+    lead: 'ふだん英単語を学習するときのことを思い浮かべて，<br>それぞれどのくらいあてはまるかを答えてください。',
+    items: [
+      { id: 'B7_ER37R',  text: '英単語の学習が退屈だったり面倒になったりすると、予定していた分を終える前にやめてしまう' },
+      { id: 'B8_COM3',   text: '英単語を学習する自分の力に自信がある' },
+      { id: 'B9_ER48',   text: '好き嫌いに関係なく、英単語の学習には一生懸命に取り組む' },
+      { id: 'B10_ER60R', text: '英単語の学習が難しいと、諦めたり、簡単なところだけを学習したりする' },
+      { id: 'B11_COM4',  text: '英単語をうまく覚えられると感じる' },
+      { id: 'B12_ER74',  text: '英単語の学習に気が進まないときでも、予定した分はなんとか終わらせる' }
+    ] },
+  { block: 'RF',
+    lead: '次も，英単語の学習についての質問です。<br>ふだんの自分にどのくらいあてはまるかを答えてください。',
+    items: [
+      { id: 'RF_b1', text: '単語学習をしないと単語が分からなくなる，と思うと不安である。' },
+      { id: 'RF_b2', text: '覚えている単語が本当に使えるのか，と疑問に思う。' },
+      { id: 'RF_b3', text: '分からない単語が少しでもなくなることを考える。' },
+      { id: 'RF_b4', text: '何度も繰り返して学習しないと，すぐ忘れてしまう。' },
+      { id: 'RF_b5', text: '何度学習しても単語力が向上していないのでは，と心配になる。' },
+      { id: 'RF_b6', text: '単語が分からなくて問題が解けなかったらどうしようと考えることがある。' },
+      { id: 'RF_b7', text: '単語テストの得点が悪くなければ安心である。' },
+      { id: 'RF_b8', text: '課題として出された単語学習を，終えることができないことを避けたい。' },
+      { id: 'RF_b9', text: 'どうやったら単語を忘れずにすむのか，についてよく考える。' },
+      { id: 'RF_s1', text: 'どうやったら単語力が身に付くか，についてよく考える。' },
+      { id: 'RF_s2', text: '単語学習をすれば単語が分かるようになる，と思うとやる気が出る。' },
+      { id: 'RF_s3', text: '単語テストでよい成績を取ると嬉しい。' },
+      { id: 'RF_s4', text: '学習した単語が色々なところで見つかるので，単語学習は面白い。' },
+      { id: 'RF_s5', text: '単語を沢山使えるように単語学習を頑張りたい。' },
+      { id: 'RF_s6', text: '単語を繰り返し学習すると覚えられるので達成感がある。' },
+      { id: 'RF_s7', text: '学習した単語がテストで分かった時のことを想像すると，わくわくする。' },
+      { id: 'RF_s8', text: '単語力が上がった時の自分をイメージし努力する。' },
+      { id: 'RF_s9', text: '単語を学習すればするほど単語力がついて楽しい。' }
+    ] }
+];
+
+// 全体の前置き
+timeline.push({
+  type: 'html-keyboard-response',
+  stimulus:
+    '<div style="text-align:center;padding:40px 20px;max-width:760px;margin:0 auto;">' +
+      '<h2 style="color:white;">英単語の学習についての質問</h2>' +
+      '<p style="color:#ddd;margin-top:20px;line-height:1.8;text-align:left;">' +
+        'テストの前に，英単語の学習についての質問にお答えください。' +
+        '正しい答えや間違った答えはありません。似た質問がくり返し出てきますが，' +
+        'ふだんのありのままの感覚で回答をお願いできれば有難いです。<br>' +
+        'それぞれの質問について，1（全くあてはまらない）〜7（非常にあてはまる）の7段階で，' +
+        'あてはまる数字のボタンをクリックしてください。クリックすると次の質問に進みます。' +
+      '</p>' +
+      '<p class="key-hint">→ スペースキーで次へ進みます</p>' +
+    '</div>',
+  choices: [' '],
+  on_start: function() { markTime('questionnaire_start'); }
+});
+
+Q_BLOCKS.forEach(function(b) {
+  // ブロックの前置き
+  timeline.push({
+    type: 'html-keyboard-response',
+    stimulus:
+      '<div style="text-align:center;padding:40px 20px;">' +
+        '<p style="color:#ddd;font-size:1.15em;line-height:1.8;">' + b.lead + '</p>' +
+        '<p class="key-hint">→ スペースキーで次へ進みます</p>' +
+      '</div>',
+    choices: [' ']
+  });
+  // 各項目（1画面1項目）
+  b.items.forEach(function(it, idx) {
+    timeline.push({
+      type: 'html-button-response',
+      stimulus:
+        '<div style="max-width:760px;margin:0 auto;padding:30px 20px 10px;">' +
+          '<p style="color:#aaa;font-size:0.85em;">' + b.lead.replace(/<br>/g, '') + '</p>' +
+          '<p style="color:white;font-size:1.3em;line-height:1.7;margin:24px 0 8px;">' + it.text + '</p>' +
+          '<p style="color:#aaa;font-size:0.9em;margin-top:18px;">' + Q_SCALE_NOTE + '</p>' +
+        '</div>',
+      choices: ['1', '2', '3', '4', '5', '6', '7'],
+      button_html:
+        '<button class="jspsych-btn" style="font-size:1.2em;width:58px;height:52px;margin:4px;">%choice%</button>',
+      data: { phase: 'questionnaire', q_block: b.block, q_id: it.id, q_order: idx + 1 },
+      on_finish: function(d) {
+        d.q_value = Number(d.button_pressed) + 1;
+      }
+    });
+  });
+});
+
+// 質問紙終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('questionnaire_end'); }
+});
+
 // ── 3. テスト教示 & テスト（ランダム順） ─────────────────────
 timeline.push(inst_screen('test_modified.PNG'));
 
@@ -415,18 +525,18 @@ timeline.push({
   }
 });
 
-// ── 5. 終了画面2：制御焦点調査・語彙知識調査へ ──────────────
+// ── 5. 終了画面2：語彙知識調査へ（【2026/12/06変更】制御焦点の質問はプログラム内へ移動） ──────────────
 timeline.push({
   type: 'html-keyboard-response',
   stimulus:
     '<div style="text-align:center;padding:40px 20px;">' +
       '<p style="color:#ddd;font-size:1em;">' +
-        '続けて，下のリンクより調査（制御焦点に関する質問・語彙知識調査，あわせて約15分程度）に進んでください。' +
+        '続けて，下のリンクより語彙知識調査に進んでください。' +
       '</p>' +
       '<p style="margin-top:24px;">' +
         '<a href="https://forms.gle/JvXJTr7PVGqMy5sw8" target="_blank" ' +
            'style="color:lightblue;font-size:1.2em;">' +
-          '→ 調査（約15分程度）に進む（クリック）' +
+          '→ 語彙知識調査に進む（クリック）' +
         '</a>' +
       '</p>' +
     '</div>',
