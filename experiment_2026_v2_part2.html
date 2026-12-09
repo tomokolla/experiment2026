@@ -507,7 +507,7 @@ timeline.push({
       attempt(0).then(function() {
         // 【2026/12/02追加】3つ目の保存先：学生の端末にもCSVを保存させる（ボタンを押して保存）
         show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>' +
-             '<p style="color:#ddd;margin-top:16px;">下のボタンを押して，ファイルを「ダウンロード」フォルダに保存してください。</p>' +
+             '<p style="color:#ddd;margin-top:16px;">下のボタンを押すと，ファイルが自動的に「ダウンロード」フォルダに保存されます。</p>' +
              '<p style="margin-top:20px;"><button id="save-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 28px;">📥 データファイルを保存する</button></p>');
         document.getElementById('save-btn').addEventListener('click', function() {
           saveLocal();
