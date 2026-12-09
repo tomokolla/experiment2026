@@ -204,7 +204,7 @@ var timeline = [];
 // ── 0.5 画像の事前読み込み（学習・テスト画面切替時のちらつき防止） ──
 var PRELOAD_IMAGES = [
   'start_1.PNG', 'start_2.PNG',
-  'name_modified.PNG', 'age_modified.PNG', 'sex_modified.PNG', 'mail_modified.PNG',
+  'name_modified.PNG', 'age_modified.PNG', 'sex_modified.PNG', 'student_id_modified.PNG',
   'setumei_1_v2.PNG', 'setumei_2_v2.PNG',
   'gakusyu_v2.PNG', 'JOL_modified.PNG', 'keisan_modified.PNG', 'test_modified.PNG'
 ]
@@ -272,7 +272,9 @@ timeline.push({
   }
 });
 
-// メール
+// 学籍番号
+// 【2026/12/9追加】メールアドレス入力は時間がかかる・用途が照合専用（本文送信なし）
+// という理由から廃止し，表記ゆれが起きにくい学籍番号に置き換えて照合精度を上げる。
 timeline.push({
   type: 'survey-html-form',
   // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
@@ -285,15 +287,14 @@ timeline.push({
       if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
     }
   },
-  html: '<img src="mail_modified.PNG" class="inst-img">' +
-        '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
-        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +
+  html: '<img src="student_id_modified.PNG" class="inst-img">' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_student_id" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
-    jsPsych.data.addProperties({participant_mail: r.participant_mail || ''});
+    jsPsych.data.addProperties({participant_student_id: r.participant_student_id || ''});
   }
 });
 

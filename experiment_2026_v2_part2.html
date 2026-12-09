@@ -176,7 +176,8 @@ timeline.push({
   }
 });
 
-// メール
+// 学籍番号
+// 【2026/12/9追加】メールアドレスを学籍番号に置き換え（理由はPart1と同じ）。
 timeline.push({
   type: 'survey-html-form',
   // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
@@ -189,15 +190,14 @@ timeline.push({
       if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
     }
   },
-  html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じメールアドレスを入力してください</p>' +
-        '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
-        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_mail" ' +
+  html: '<p style="color:#ddd;font-size:1em;margin-bottom:10px;">前回と同じ学籍番号を入力してください（例：12m3456）</p>' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_student_id" ' +
         'placeholder="ここへ入力してください..." required autofocus>' +
         '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
-    jsPsych.data.addProperties({participant_mail: r.participant_mail || ''});
+    jsPsych.data.addProperties({participant_student_id: r.participant_student_id || ''});
   }
 });
 

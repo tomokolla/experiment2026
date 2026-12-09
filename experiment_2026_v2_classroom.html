@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>語彙学習実験</title>
+
+  <!-- jsPsych 6.1.0 本体 -->
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/jspsych.js"></script>
+  <!-- プラグイン -->
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-html-keyboard-response.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-html-button-response.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-survey-html-form.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-html-slider-response.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/plugins/jspsych-call-function.js"></script>
+  <!-- CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@6.1.0/css/jspsych.css">
+
+  <style>
+    /* ── 全体背景 ── */
+    body, .jspsych-display-element {
+      background-color: black !important;
+      color: white;
+    }
+    /* ── 画像 ── */
+    img { display: block; margin: 8px auto; }
+    .inst-img  { width: 85%; max-height: 65vh; object-fit: contain; }
+    .learn-img { width: 65%; max-height: 50vh; object-fit: contain; }
+    /* ── ボタン ── */
+    .jspsych-btn {
+      background-color: #333 !important;
+      color: white !important;
+      border: 1px solid #888 !important;
+      margin: 6px;
+      padding: 8px 20px;
+    }
+    /* ── テキスト入力 ── */
+    input[type="text"], input[type="number"] {
+      background-color: #111;
+      color: white;
+      border: 1px solid #aaa;
+      font-size: 1.2em;
+      padding: 8px 16px;
+      width: 350px;
+      text-align: center;
+      display: block;
+      margin: 12px auto;
+    }
+    /* ── survey-html-form の送信ボタン ── */
+    .jspsych-survey-html-form input[type="submit"],
+    .jspsych-survey-html-form button[type="submit"] {
+      background-color: #333;
+      color: white;
+      border: 1px solid #888;
+      padding: 8px 24px;
+      cursor: pointer;
+      margin-top: 14px;
+      font-size: 1em;
+    }
+    /* ── JOL スライダー ── */
+    .jspsych-html-slider-response-container { color: white; }
+    label.jspsych-html-slider-response-label { color: white !important; font-size: 0.85em; }
+    .jspsych-html-slider-response-submit {
+      background-color: #333; color: white; border: 1px solid #888;
+      padding: 8px 24px; margin-top: 14px; cursor: pointer;
+    }
+    /* ── 指示テキスト ── */
+    .key-hint {
+      font-size: 0.95em;
+      margin-top: 18px;
+      color: #ddd;
+    }
+    .key-hint strong { color: white; }
+  </style>
+</head>
+<body>
+<script>
+
+// 【2026/12/02追加】日時を「2026/12/06 10:35:12」の形にする（端末の時計）
+function stampOf(ms) {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date(ms);
+  return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+         pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+// 各段階の開始・終了の時刻を，その人の全行に記録する
+function markTime(name, ms) {
+  var p = {}; p[name] = stampOf(ms || Date.now());
+  jsPsych.data.addProperties(p);
+}
+
+// ============================================================
+// 刺激データ
+// ============================================================
+
+var PRACTICE_WORDS = [
+  {word_id:'P001', word:'music',     image_file:'demo1.png'},
+  {word_id:'P002', word:'send',      image_file:'demo2.png'},
+  {word_id:'P003', word:'beautiful', image_file:'demo3.png'}
+];
+
+var MAIN_WORDS = [
+  {word_id:'V1S1', word:'frib',        image_file:'V1S1.PNG',  meaning:'～を盗む（動詞）',    test_word:'fr _ _',         test_image:'test_V1S1.png'},
+  {word_id:'V1S2', word:'glorp',       image_file:'V1S2.PNG',  meaning:'～を転がす（動詞）',  test_word:'gl _ _ p',       test_image:'test_V1S2.png'},
+  {word_id:'V2S1', word:'smorble',     image_file:'V2S1.PNG',  meaning:'～を動かす（動詞）',  test_word:'sm _ _ ble',     test_image:'test_V2S1.png'},
+  {word_id:'V3S1', word:'flindrocate', image_file:'V3S1.PNG',  meaning:'～を分割する（動詞）', test_word:'fl _ _ drocate', test_image:'test_V3S1.png'},
+  {word_id:'V3S2', word:'threnditize', image_file:'V3S2.PNG',  meaning:'～を固定する（動詞）', test_word:'thr _ _ ditize', test_image:'test_V3S2.png'},
+  {word_id:'A1S1', word:'cribble',    image_file:'A1S1.PNG',  meaning:'鮮やかな（形容詞）',  test_word:'cr _ _ ble',     test_image:'test_A1S1.png'},
+  {word_id:'A1S2', word:'fleng',      image_file:'A1S2.PNG',  meaning:'柔らかい（形容詞）',  test_word:'fl _ _ g',       test_image:'test_A1S2.png'},
+  {word_id:'A2S1', word:'zibble',     image_file:'A2S1.PNG',  meaning:'金色の（形容詞）',    test_word:'z _ _ ble',      test_image:'test_A2S1.png'},
+  {word_id:'A2S2', word:'blontish',   image_file:'A2S2.PNG',  meaning:'変な（形容詞）',      test_word:'bl _ _tish',     test_image:'test_A2S2.png'},
+  {word_id:'A3S1', word:'plonkical',  image_file:'A3S1.PNG',  meaning:'勇敢な（形容詞）',    test_word:'pl _ _ kical',   test_image:'test_A3S1.png'},
+  {word_id:'N1S1', word:'zlitz',      image_file:'N1S1.PNG',  meaning:'紙片（名詞）',        test_word:'zl _ _ z',       test_image:'test_N1S1.png'},
+  {word_id:'N1S2', word:'flurp',      image_file:'N1S2.PNG',  meaning:'服装（名詞）',        test_word:'fl _ _ p',       test_image:'test_N1S2.png'},
+  {word_id:'N2S1', word:'sprock',     image_file:'N2S1.PNG',  meaning:'部品（名詞）',        test_word:'spr _ _ k',      test_image:'test_N2S1.png'},
+  {word_id:'N2S2', word:'flentity',   image_file:'N2S2.PNG',  meaning:'めまい（名詞）',      test_word:'fl _ _ tity',    test_image:'test_N2S2.png'},
+  {word_id:'N3S1', word:'soprotune',  image_file:'N3S1.PNG',  meaning:'リズム（名詞）',      test_word:'soprot _ _ e',   test_image:'test_N3S1.png'}
+];
+
+// ============================================================
+// ユーティリティ
+// ============================================================
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+// ============================================================
+// 実験状態変数
+// ============================================================
+var prac_queue   = [];
+var prac_learned = [];
+var prac_current = null;
+
+var main_queue   = [];
+var main_learned = [];
+var main_current = null;
+var main_start_t = null;
+var TIME_LIMIT_MS = 420000; // 7分 = 420,000 ms（役割文の表示時間を除いた学習時間の上限）
+// 【2026/12/02追加】役割文の表示時間の分だけ7分を延長する。ただし学習フェーズ全体は最大9分で打ち切る
+var HARD_LIMIT_MS = 540000; // 9分 = 540,000 ms
+
+var test_list  = [];
+var test_index = 0;
+
+// ============================================================
+// ヘルパー：教示画像 + スペースキー
+// ============================================================
+function inst_screen(img_src) {
+  return {
+    type: 'html-keyboard-response',
+    stimulus: '<img src="' + img_src + '" class="inst-img">',
+    choices: [' ']
+  };
+}
+
+// ============================================================
+// タイムライン構築
+// ============================================================
+
+// ── 0. URLパラメータからA/B条件を取得（例：...v2.html?group=A）──
+var urlParams = new URLSearchParams(window.location.search);
+var GROUP = (urlParams.get('group') || '').toUpperCase();
+if (GROUP !== 'A' && GROUP !== 'B') {
+  document.body.innerHTML =
+    '<div style="color:white;text-align:center;padding:60px 20px;font-size:1.2em;">' +
+    '正しいURLからアクセスしてください。<br>' +
+    '（URLの末尾に ?group=A または ?group=B が必要です）' +
+    '</div>';
+  throw new Error('Invalid or missing group parameter');
+}
+// 【2026/12/02追加】A/B条件を全試行のデータに「group」として記録する
+jsPsych.data.addProperties({ group: GROUP });
+
+// 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
+var RECALL_TEXT = {
+  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：英会話で有用な語彙）。',
+  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：英会話で必要な語彙）。'
+};
+var ROLE_SENTENCE = {
+  // 【2026/12/02修正】役割文を変更
+  A: '今から覚える単語を実際の場面で使えるように，できる限り多く覚えるようにしてください。',
+  B: '今から覚える単語が実際の場面で使えなくならないように，できる限り単語を忘れないようにしてください。'
+};
+// 画面表示用（区切りのよい位置で改行）
+var ROLE_HTML = {
+  A: '今から覚える単語を実際の場面で使えるように，<br>できる限り多く覚えるようにしてください。',
+  B: '今から覚える単語が実際の場面で使えなくならないように，<br>できる限り単語を忘れないようにしてください。'
+};
+// 学習中の1秒表示用（冒頭の「あなたは，」を省く）
+var ROLE_FLASH_HTML = {
+  A: '今から覚える単語を実際の場面で使えるように，<br>できる限り多く覚えるようにしてください。',
+  B: '今から覚える単語が実際の場面で使えなくならないように，<br>できる限り単語を忘れないようにしてください。'
+};
+
+var timeline = [];
+
+// ── 0.5 画像の事前読み込み（学習・テスト画面切替時のちらつき防止） ──
+var PRELOAD_IMAGES = [
+  'start_1_noethics.PNG', 'start_2.PNG',
+  'name_modified.PNG', 'age_modified.PNG', 'sex_modified.PNG', 'student_id_modified.PNG',
+  'setumei_1_v2.PNG', 'setumei_2_v2.PNG',
+  'gakusyu_v2.PNG', 'JOL_modified.PNG', 'keisan_modified.PNG', 'test_modified.PNG'
+]
+  .concat(PRACTICE_WORDS.map(function(w) { return w.image_file; }))
+  .concat(MAIN_WORDS.map(function(w) { return w.image_file; }))
+  .concat(MAIN_WORDS.map(function(w) { return w.test_image; }));
+
+timeline.push({
+  type: 'call-function',
+  async: true,
+  func: function(done) {
+    var el = jsPsych.getDisplayElement();
+    el.innerHTML =
+      '<p style="color:#ccc;text-align:center;margin-top:40vh;">' +
+      '画像を準備しています。しばらくお待ちください…</p>';
+    var urls = PRELOAD_IMAGES;
+    var remaining = urls.length;
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      done();
+    }
+    if (remaining === 0) { finish(); return; }
+    urls.forEach(function(src) {
+      var img = new Image();
+      img.onload = img.onerror = function() {
+        remaining--;
+        if (remaining <= 0) finish();
+      };
+      img.src = src;
+    });
+    // 安全装置：一部の画像が読み込めない場合でも8秒で強制的に先へ進む
+    setTimeout(finish, 8000);
+  }
+});
+
+// ── 1. 教示画面 1, 2 ────────────────────────────────────────
+timeline.push(inst_screen('start_1_noethics.PNG'));
+timeline.push(inst_screen('start_2.PNG'));
+
+// ── 2. 参加者情報入力 ───────────────────────────────────────
+
+// 名前
+timeline.push({
+  type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
+  },
+  html: '<img src="name_modified.PNG" class="inst-img">' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_name" ' +
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    jsPsych.data.addProperties({participant_name: r.participant_name || ''});
+  }
+});
+
+// 学籍番号
+// 【2026/12/9追加】メールアドレス入力は時間がかかる・用途が照合専用（本文送信なし）
+// という理由から廃止し，表記ゆれが起きにくい学籍番号に置き換えて照合精度を上げる。
+timeline.push({
+  type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
+  },
+  html: '<img src="student_id_modified.PNG" class="inst-img">' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_student_id" ' +
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    jsPsych.data.addProperties({participant_student_id: r.participant_student_id || ''});
+  }
+});
+
+// 年齢
+timeline.push({
+  type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
+  },
+  html: '<img src="age_modified.PNG" class="inst-img">' +
+        '<p style="color:yellow;font-size:0.8em;">＊ご注意＊テンキーは使えません</p>' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_age" ' +
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    jsPsych.data.addProperties({participant_age: r.participant_age || ''});
+  }
+});
+
+// 性別
+timeline.push({
+  type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
+  },
+  html: '<img src="sex_modified.PNG" class="inst-img">' +
+        '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="participant_sex" ' +
+        'placeholder="ここへ入力してください..." required autofocus>' +
+        '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    var k = (r.participant_sex || '').trim().toLowerCase();
+    var sex = k === 'm' ? '男性' : k === 'f' ? '女性' : k === 'y' ? '回答しない' : k;
+    jsPsych.data.addProperties({participant_sex: sex});
+  }
+});
+
+// ── 3. 実験説明 ─────────────────────────────────────────────
+timeline.push(inst_screen('setumei_1_v2.PNG'));
+timeline.push(inst_screen('setumei_2_v2.PNG'));
+
+// ── 4. 練習試行（ドロップ法） ───────────────────────────────
+
+// 初期化
+timeline.push({
+  type: 'call-function',
+  func: function() {
+    prac_queue   = shuffle(PRACTICE_WORDS.slice());
+    prac_learned = [];
+  }
+});
+
+// 練習 1 試行ずつループ
+var prac_trial = {
+  type: 'html-keyboard-response',
+  stimulus: function() {
+    prac_current = prac_queue[0];
+    return '<img src="' + prac_current.image_file + '" class="learn-img">' +
+           '<p class="key-hint">' +
+           '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enter（return）キー</strong></span>' +
+           '</p>';
+  },
+  choices: ['Enter', ' '],
+  on_finish: function(d) {
+    var key = (d.key_press === 13) ? 'enter' : 'space';
+    d.word_id      = prac_current.word_id;
+    d.word         = prac_current.word;
+    d.response_key = key;
+    d.phase        = 'practice';
+    if (key === 'enter') {
+      prac_learned.push(prac_current.word_id);
+      prac_queue.shift();
+    } else {
+      prac_queue.push(prac_queue.shift()); // 末尾へ移動
+    }
+  }
+};
+
+timeline.push({
+  timeline: [prac_trial],
+  loop_function: function() {
+    return prac_queue.length > 0 && prac_learned.length < PRACTICE_WORDS.length;
+  }
+});
+
+// ── 5. 想起課題・役割文（制御焦点プライミング；A/BはURLパラメータで決定） ──
+timeline.push({
+  type: 'survey-html-form',
+  // 【2026/12/03追加】表示後に最初の入力欄へカーソルを入れる（autofocusが効かないブラウザがあるため）
+  on_load: function() {
+    var el = document.querySelector('#jspsych-content input[type="text"]');
+    if (el) el.focus();
+    // 入力欄が1つの画面では「次へ」ボタンを画面外へ移し，Enter（return）キーで進む
+    if (document.querySelectorAll('#jspsych-content input[type="text"]').length === 1) {
+      var btn = document.getElementById('jspsych-survey-html-form-next');
+      if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+    }
+  },
+  html:
+    '<p style="font-size:1.05em;line-height:1.8;max-width:700px;margin:0 auto 20px;">' +
+    RECALL_TEXT[GROUP] +
+    '</p>' +
+    '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_1" placeholder="1つ目" required autofocus ' +
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_2" placeholder="2つ目" required ' +
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_3" placeholder="3つ目" required ' +
+      'style="display:block;width:80%;margin:10px auto;">' +
+    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Tab キーで次の欄へ移ります。3つ書いたら Enter（return）キーで次へ進みます</p>',
+  button_label: '次へ',
+  on_finish: function(d) {
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    d.group    = GROUP;
+    d.phase    = 'recall_task';
+    d.recall_1 = r.recall_1 || '';
+    d.recall_2 = r.recall_2 || '';
+    d.recall_3 = r.recall_3 || '';
+  }
+});
+
+timeline.push({
+  type: 'html-keyboard-response',
+  stimulus:
+    '<div style="text-align:center;padding:40px 20px;max-width:700px;margin:0 auto;">' +
+    '<p style="font-size:1.6em;font-weight:bold;color:yellow;margin-bottom:20px;">あなたの目標</p>' +
+    '<p style="font-size:1.2em;line-height:2;">' + ROLE_HTML[GROUP] + '</p>' +
+    '<p class="key-hint" style="margin-top:30px;">これを3回読み，内容を理解したら，次に進んでください：<strong>スペースキー</strong></p>' +
+    '</div>',
+  choices: [' '],
+  on_finish: function(d) { d.group = GROUP; d.phase = 'role_sentence'; }
+});
+
+// ── 5.5 本試行前教示（待機・紙面課題の直後，本番開始の直前に提示） ──
+timeline.push(inst_screen('gakusyu_v2.PNG'));
+
+// 本試行 初期化
+timeline.push({
+  type: 'call-function',
+  func: function() {
+    main_queue   = shuffle(MAIN_WORDS.slice());
+    main_learned = [];
+    main_start_t = Date.now();
+    markTime('learning_start', main_start_t);
+  }
+});
+
+// 【2026/12/02修正】経過時間のお知らせ
+// 以前は新しい単語の画面が出たときにしか表示されなかったため，1つの画面に
+// とどまっていると表示されないことがあった。学習開始から4分ちょうど・6分ちょうどに，
+// そのとき出ている画面に7秒間表示する（画面が切り替わっても7秒間は表示を続ける）。
+var TIME_MSGS = [
+  { start: 240000, end: 247000, text: '4分経過しました。残り3分です。' },
+  { start: 360000, end: 367000, text: '残り時間あと1分です。' }
+];
+function timeMsgFor(elapsed) {
+  for (var i = 0; i < TIME_MSGS.length; i++) {
+    if (elapsed >= TIME_MSGS[i].start && elapsed < TIME_MSGS[i].end) return TIME_MSGS[i].text;
+  }
+  return '';
+}
+var main_msg_timer = null;
+// 【2026/12/03変更】操作の強化：学習画面が5枚終わるごとに，役割文だけを2.5秒表示する。
+// 表示した時間は7分に含めず，その分を延長する（学習フェーズ全体は最大9分で打ち切る）
+var ROLE_FLASH_MS = 2500;   // 役割文の表示時間（ミリ秒）。2.5秒（12/3変更）
+var ROLE_FLASH_EVERY = 5;   // 学習画面が何枚終わるごとに役割文を表示するか（12/3変更）
+var main_screen_count = 0;
+var flash_total = 0;        // 役割文を表示した時間の合計（ミリ秒）
+var flash_start = 0;
+// 役割文の時間を除いた学習の経過時間
+function learnElapsed() { return Date.now() - main_start_t - flash_total; }
+// 学習の残り時間（7分の残りと，9分の上限までの残りのうち短い方）
+function learnRemaining() {
+  return Math.min(TIME_LIMIT_MS - learnElapsed(), HARD_LIMIT_MS - (Date.now() - main_start_t));
+}  // これまでに出た学習画面の数（最初の単語の前には出さないため）
+var last_learn_end = null;
+
+// 本試行 1 試行ずつループ（7分タイマー付き）
+var main_trial = {
+  type: 'html-keyboard-response',
+  stimulus: function() {
+    main_current = main_queue[0];
+    var elapsed = learnElapsed();
+    var msg = '<p id="time-msg" style="color:yellow;margin-top:8px;min-height:1.4em;">' +
+              timeMsgFor(elapsed) + '</p>';
+    var remaining = MAIN_WORDS.length - main_learned.length;
+    return '<p class="progress-hint" style="color:#aaa;margin-bottom:6px;">残り ' + remaining + ' / ' + MAIN_WORDS.length + ' 語</p>' +
+           '<img src="' + main_current.image_file + '" class="learn-img">' +
+           '<p class="key-hint">' +
+           '<span style="color:#5aa9ff;">もう一度学習する：<strong style="color:inherit;">スペースキー</strong></span>　　　' +
+           '<span style="color:#c9b458;">覚えた（以降表示しない）：<strong style="color:inherit;">Enter（return）キー</strong></span>' +
+           '</p>' + msg;
+  },
+  choices: ['Enter', ' '],
+  post_trial_gap: 300,
+  // 【2026/12/02修正】学習開始からきっかり7分で終了させる。
+  // 以前は単語の画面と画面の間でしか時間を確認しておらず，1つの画面にとどまると
+  // 7分を超えて学習が続いていた。各画面の表示時間の上限を「7分までの残り時間」にする。
+  trial_duration: function() {
+    return Math.max(0, learnRemaining());
+  },
+  on_load: function() {
+    // 画面が出ている間，0.25秒ごとにお知らせの表示を更新する
+    main_msg_timer = setInterval(function() {
+      var el = document.getElementById('time-msg');
+      if (el) el.textContent = timeMsgFor(learnElapsed());
+    }, 250);
+  },
+  on_finish: function(d) {
+    clearInterval(main_msg_timer);
+    last_learn_end = Date.now();
+    main_screen_count++;
+    d.word_id      = main_current.word_id;
+    d.word         = main_current.word;
+    d.phase        = 'main_learning';
+    // 7分になって画面が自動で終わった場合（キーは押されていない）
+    if (d.key_press === null || d.key_press === undefined) {
+      d.response_key = 'timeout';
+      return;
+    }
+    var key = (d.key_press === 13) ? 'enter' : 'space';
+    d.response_key = key;
+    if (key === 'enter') {
+      main_learned.push(main_current.word);
+      main_queue.shift();
+    } else {
+      main_queue.push(main_queue.shift());
+    }
+  }
+};
+
+// 役割文の表示（学習画面5枚ごと）
+var role_flash = {
+  timeline: [{
+    type: 'html-keyboard-response',
+    stimulus: function() {
+      return '<div style="text-align:center;padding:40px 20px;max-width:900px;margin:0 auto;">' +
+             '<p style="font-size:1.6em;font-weight:bold;color:yellow;margin-bottom:20px;">あなたの目標</p>' +
+             '<p style="font-size:1.5em;line-height:1.9;">' + ROLE_FLASH_HTML[GROUP] + '</p></div>';
+    },
+    choices: jsPsych.NO_KEYS,
+    trial_duration: function() {
+      return Math.max(0, Math.min(ROLE_FLASH_MS, HARD_LIMIT_MS - (Date.now() - main_start_t)));
+    },
+    on_start: function() { flash_start = Date.now(); },
+    on_finish: function(d) {
+      d.phase = 'role_flash';
+      flash_total += Date.now() - flash_start;   // 表示した時間を合計に加える（この分だけ7分を延長）
+      last_learn_end = Date.now();
+    }
+  }],
+  conditional_function: function() {
+    return main_screen_count > 0 && main_screen_count % ROLE_FLASH_EVERY === 0 && learnRemaining() > 0;
+  }
+};
+
+// 9分の上限に達した場合は，次の単語の画面を出さない
+var main_step = {
+  timeline: [main_trial],
+  conditional_function: function() { return learnRemaining() > 0; }
+};
+
+timeline.push({
+  timeline: [role_flash, main_step],
+  loop_function: function() {
+    if (learnRemaining() <= 0) return false;
+    if (main_learned.length >= MAIN_WORDS.length)     return false;
+    if (main_queue.length === 0)                       return false;
+    return true;
+  }
+});
+
+// 学習終了の時刻（最後の学習画面が終わった時刻）
+timeline.push({
+  type: 'call-function',
+  func: function() {
+    markTime('learning_end', last_learn_end);
+    // 役割文の表示時間の合計（秒）も全行に記録する
+    jsPsych.data.addProperties({ learning_flash_sec: Math.round(flash_total / 100) / 10 });
+  }
+});
+
+// ── 6. JOL 教示 & 評定（全15語、順番通り） ─────────────────
+timeline.push({
+  type: 'html-keyboard-response',
+  stimulus: '<img src="JOL_modified.PNG" class="inst-img">',
+  choices: [' '],
+  response_ends_trial: true,
+  post_trial_gap: 200
+});
+
+// JOL開始の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('jol_start'); }
+});
+
+for (var wi = 0; wi < MAIN_WORDS.length; wi++) {
+  (function(wd) {
+    timeline.push({
+      type: 'html-button-response',
+      stimulus:
+        '<p style="font-size:0.9em;color:#ddd;">' +
+          '先ほど学習した語彙について<br>' +
+          '後にテストがあるとしたら，どの程度解答できると思うかを7段階で回答してください<br>' +
+          '数字をクリックして回答してください' +
+        '</p>' +
+        '<p style="color:yellow;font-size:1.5em;font-weight:bold;margin:16px 0;">' +
+          wd.meaning +
+        '</p>' +
+        '<p style="color:#aaa;font-size:0.85em;margin-bottom:8px;">' +
+          '1: 全く自信がない　　　4: どちらともいえない　　　7: 自信がある' +
+        '</p>',
+      choices: ['1', '2', '3', '4', '5', '6', '7'],
+      button_html:
+        '<button class="jspsych-btn" ' +
+        'style="min-width:56px;font-size:1.4em;margin:4px;padding:10px 14px;">%choice%</button>',
+      on_finish: function(d) {
+        d.word_id    = wd.word_id;
+        d.word       = wd.word;
+        d.meaning    = wd.meaning;
+        d.jol_rating = parseInt(d.button_pressed) + 1;
+        d.phase      = 'jol';
+      }
+    });
+  })(MAIN_WORDS[wi]);
+}
+
+// JOL終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('jol_end'); }
+});
+
+// ── 7. 計算課題教示 & 課題（60秒） ──────────────────────────
+timeline.push(inst_screen('keisan_modified.PNG'));
+
+timeline.push({
+  type: 'html-keyboard-response',
+  stimulus:
+    '<div style="text-align:center;">' +
+      '<p id="math-problem" style="font-size:2.5em;margin-bottom:10px;">準備中...</p>' +
+      '<p id="math-answer"  style="font-size:2em;color:yellow;margin:0;">|</p>' +
+      '<p style="font-size:0.85em;color:#aaa;margin-top:16px;">' +
+        'Enter キーで次の問題へ進んでください<br>' +
+        'Backspace で1文字削除できます' +
+      '</p>' +
+    '</div>',
+  choices: jsPsych.NO_KEYS,
+  trial_duration: 60000,
+  on_start: function() {
+    var _ans = '';
+    var _handler;
+    function _gen() {
+      var n1 = Math.floor(Math.random() * 80) + 20;
+      var n2 = Math.floor(Math.random() * (n1 - 10)) + 10;
+      var ep = document.getElementById('math-problem');
+      var ea = document.getElementById('math-answer');
+      if (ep) ep.textContent = n1 + ' \u2212 ' + n2 + ' = ?'; // − 記号
+      _ans = '';
+      if (ea) ea.textContent = '|';
+    }
+    setTimeout(function() {
+      _gen();
+      _handler = function(e) {
+        if (!document.getElementById('math-problem')) {
+          document.removeEventListener('keydown', _handler);
+          return;
+        }
+        if (e.key >= '0' && e.key <= '9') {
+          _ans += e.key;
+          document.getElementById('math-answer').textContent = _ans + '|';
+        } else if (e.key === 'Backspace') {
+          _ans = _ans.slice(0, -1);
+          document.getElementById('math-answer').textContent = (_ans || '') + '|';
+        } else if (e.key === 'Enter') {
+          _gen();
+        }
+        e.preventDefault();
+      };
+      document.addEventListener('keydown', _handler);
+    }, 200);
+  }
+});
+
+// ── 8. テスト教示 & テスト（ランダム順） ─────────────────────
+timeline.push(inst_screen('test_modified.PNG'));
+
+// テスト初期化
+timeline.push({
+  type: 'call-function',
+  func: function() {
+    test_list  = shuffle(MAIN_WORDS.slice());
+    test_index = 0;
+    markTime('test_start');
+  }
+});
+
+// テスト 1 語ずつループ
+var test_trial = {
+  type: 'survey-html-form',
+  html: function() {
+    var w = test_list[test_index];
+    return '<img src="' + w.test_image + '" class="learn-img">' +
+           '<p style="color:#ddd;font-size:0.9em;margin-bottom:8px;">' +
+             '下線部分（２文字分）のスペルをキー入力し，単語を完成してください' +
+           '</p>' +
+           // 【2026/12/03追加】日本語入力の予測変換で以前の答えが出ないよう，半角英数での入力を指示
+           '<p style="color:yellow;font-size:0.9em;margin-bottom:8px;">※ 半角英数で入力してください</p>' +
+           '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="test_answer" ' +
+             'placeholder="ここへ入力してください..." autofocus>' +
+           // 【2026/12/03変更】カーソルは自動で入るため案内を簡略化し，「次へ」ボタンは隠してEnterキーで進む
+           '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで次へ進みます</p>';
+  },
+  button_label: '次へ',
+  // 【2026/11/30追加】autofocus属性はjsPsychの画面差し替え（innerHTML）だと
+  // 効かないブラウザがあるため，表示後にJavaScriptから確実にフォーカスを当てる。
+  on_load: function() {
+    var el = document.querySelector('input[name="test_answer"]');
+    if (el) el.focus();
+    // 「次へ」ボタンは画面外へ移す（Enterキーでの送信は働くよう，削除はしない）
+    var btn = document.getElementById('jspsych-survey-html-form-next');
+    if (btn) { btn.style.position = 'absolute'; btn.style.left = '-9999px'; }
+  },
+  on_finish: function(d) {
+    var w = test_list[test_index];
+    var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
+    d.word_id     = w.word_id;
+    d.word        = w.word;
+    d.test_word   = w.test_word;
+    d.test_answer = (r && r.test_answer) ? r.test_answer : '';
+    d.phase       = 'test';
+    test_index++;
+  }
+};
+
+timeline.push({
+  timeline: [test_trial],
+  loop_function: function() { return test_index < test_list.length; }
+});
+
+// テスト終了の時刻
+timeline.push({
+  type: 'call-function',
+  func: function() { markTime('test_end'); }
+});
+
+// ── 9. 終了画面1：データ送信 ────────────────────────────────
+// 【2026/11/30修正】旧デプロイが403エラーを返すようになっていたため、
+// 新しいデプロイに差し替え。また、no-corsだと送信の成否を確認できず
+// 「送信完了」の表示だけが出て実際は届いていない事故が起きたため、
+// (1) 本当に届いたかをレスポンスで確認し、(2) 失敗時は自動で2回まで
+// 再送信し、(3) 成功・失敗にかかわらず必ずローカルにもバックアップを
+// 残すよう変更した。
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbxw5fGLUMmLxkmpwBWHhhpH_of15ONpO1EOECeLtMPlr4v3_5dMRN0D_c3Mmd58yE2FKg/exec';
+// 【2026/12/02修正】
+// (a) 送信先で「Partごとの新しいシート」と「学生1人1枚のCSVファイル（Googleドライブ）」の
+//     両方に保存する方式に変更（Apps Script側 apps_script/Code.gs と対応）。
+// (b) 11/30版は送信状況を表示する要素が、ボタンを押した時点で画面から消えていたため、
+//     「送信中」「完了」「失敗」の表示が参加者に一度も見えていなかった。送信を独立した
+//     画面にし、届いたことを確認できるまで次へ進まないようにした。
+// (c) 同じ送信IDを付けて送るので、再送信しても二重保存されない。
+var PART_LABEL = 'part1';
+var SUBMISSION_ID = PART_LABEL + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+timeline.push({
+  type: 'html-button-response',
+  stimulus:
+    '<div style="text-align:center;padding:40px 20px;">' +
+      '<h2 style="color:white;">ご協力ありがとうございました</h2>' +
+      '<p style="color:#ddd;margin-top:20px;">' +
+        '下のボタンを押してデータを送信してください。' +
+      '</p>' +
+    '</div>',
+  choices: ['📤 データを送信する'],
+  button_html:
+    '<button class="jspsych-btn" ' +
+    'style="font-size:1.1em;padding:12px 28px;margin-top:10px;">%choice%</button>'
+});
+
+timeline.push({
+  type: 'call-function',
+  async: true,
+  func: function(done) {
+    var display = jsPsych.getDisplayElement();
+    // 【2026/12/02追加】終了時刻：「データを送信する」を押した日時（端末の時計）を
+    // 「session_end」として全試行のデータに付ける。
+    (function() {
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var d = new Date();
+      jsPsych.data.addProperties({ session_end:
+        d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) });
+    })();
+    var allData = jsPsych.data.get().values();
+    var payload = JSON.stringify({ part: PART_LABEL, submission_id: SUBMISSION_ID, data: allData });
+
+    // 端末内バックアップ（送信の成否に関わらず保存）
+    try {
+      localStorage.setItem('jspsych_backup_' + SUBMISSION_ID, payload);
+    } catch (e) { /* 保存領域が無い等は無視 */ }
+
+    function show(html) {
+      display.innerHTML =
+        '<div style="text-align:center;padding:40px 20px;color:white;">' + html + '</div>';
+    }
+
+    function sendOnce() {
+      var request = fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
+      }).then(function(res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      }).then(function(json) {
+        if (json.status !== 'success') throw new Error('bad response');
+        return json;
+      });
+      // 30秒たっても返事がなければ失敗とみなす
+      var timeout = new Promise(function(resolve, reject) {
+        setTimeout(function() { reject(new Error('timeout')); }, 30000);
+      });
+      return Promise.race([request, timeout]);
+    }
+
+    function attempt(n) {
+      return sendOnce().catch(function(err) {
+        if (n < 3) {
+          return new Promise(function(resolve) {
+            setTimeout(function() { resolve(attempt(n + 1)); }, 2000);
+          });
+        }
+        throw err;
+      });
+    }
+
+    // 端末に保存するファイル名：パート_氏名_日付_時刻.csv
+    var FILE_NAME = (function() {
+      var nm = String((allData[0] && allData[0].participant_name) || 'noname')
+                 .replace(/[\\\/:*?"<>|\s]/g, '').slice(0, 30) || 'noname';
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      var d = new Date();
+      return PART_LABEL + '_' + nm + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+             '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.csv';
+    })();
+    function saveLocal() {
+      try { jsPsych.data.get().localSave('csv', FILE_NAME); } catch (e) { /* ignore */ }
+    }
+    // 保存後の案内（もう一度保存するボタン付き）
+    function showSaved(onNext, nextLabel) {
+      show('<p style="color:#7CFC00;font-size:1.2em;">📁 ファイルを保存しました。</p>' +
+           '<p style="color:#ddd;margin-top:12px;">「次へ進む」をクリックしてください。</p>' +
+           '<p style="margin-top:20px;">' +
+             '<button id="next-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 32px;">' + nextLabel + '</button>' +
+           '</p>' +
+           // 【2026/12/03変更】たいていは保存できているため「次へ進む」を中央に，再保存は離して下に小さく置く
+           '<p style="margin-top:60px;color:#aaa;font-size:0.85em;">保存できなかった場合は</p>' +
+           '<p><button id="resave-btn" class="jspsych-btn" style="font-size:0.85em;padding:6px 16px;">もう一度保存する</button></p>');
+      document.getElementById('resave-btn').addEventListener('click', saveLocal);
+      document.getElementById('next-btn').addEventListener('click', onNext);
+    }
+
+    function run() {
+      show('<p style="color:yellow;font-size:1.1em;">📤 送信中です…しばらくお待ちください。</p>' +
+           '<p style="color:#ddd;">この画面は閉じないでください。</p>');
+      attempt(0).then(function() {
+        // 【2026/12/02追加】3つ目の保存先：学生の端末にもCSVを保存させる（ボタンを押して保存）
+        show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>' +
+             '<p style="color:#ddd;margin-top:16px;">下のボタンを押して，ファイルを「ダウンロード」フォルダに保存してください。</p>' +
+             '<p style="margin-top:20px;"><button id="save-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 28px;">📥 データファイルを保存する</button></p>');
+        document.getElementById('save-btn').addEventListener('click', function() {
+          saveLocal();
+          showSaved(function() {
+            display.innerHTML = '';
+            done({ send_status: 'success', submission_id: SUBMISSION_ID, local_file: FILE_NAME });
+          }, '次へ進む');
+        });
+      }).catch(function() {
+        saveLocal();
+        show('<p style="color:#ff8080;font-size:1.2em;">⚠️ 送信に失敗しました。</p>' +
+             '<p style="color:#ddd;">お手数ですが，手を挙げてこの画面を担当者に見せてください。</p>' +
+             '<p style="color:#ddd;">データのファイル（<b>' + FILE_NAME + '</b>）は，この端末に保存されています。</p>' +
+             '<p style="margin-top:24px;">' +
+               '<button id="retry-btn" class="jspsych-btn" style="margin:8px;">もう一度送信する</button>' +
+               '<button id="skip-btn" class="jspsych-btn" style="margin:8px;">担当者の指示で次へ進む</button>' +
+             '</p>');
+        document.getElementById('retry-btn').addEventListener('click', run);
+        document.getElementById('skip-btn').addEventListener('click', function() {
+          display.innerHTML = '';
+          done({ send_status: 'failed', submission_id: SUBMISSION_ID });
+        });
+      });
+    }
+
+    run();
+  }
+});
+
+// ── 9. 終了画面2：操作チェックへ ────────────────────────────
+timeline.push({
+  type: 'html-keyboard-response',
+  stimulus:
+    '<div style="text-align:center;padding:40px 20px;">' +
+      '<p style="color:#ddd;font-size:1em;">' +
+        '続けて，下のリンクより簡単なアンケート（2〜3分程度）にお答えください。' +
+      '</p>' +
+      '<p style="margin-top:24px;">' +
+        '<a href="https://forms.gle/gN7EBWpcZQRJWaVe9" target="_blank" ' +
+           'style="color:lightblue;font-size:1.2em;">' +
+          '→ アンケート（2〜3分程度）に進む（クリック）' +
+        '</a>' +
+      '</p>' +
+    '</div>',
+  choices: jsPsych.NO_KEYS
+});
+
+// ============================================================
+// 実行
+// ============================================================
+// 【2026/12/02追加】実験日時の記録：学生がページを開いた日時（端末の時計）を
+// 「session_start」として全試行のデータに付ける（例：2026/12/06 10:48:13）。
+(function() {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var d = new Date();
+  var stamp = d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+              pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  jsPsych.data.addProperties({ session_start: stamp });
+})();
+
+jsPsych.init({
+  timeline: timeline,
+  on_finish: function() {
+    // 実験終了（データ保存は終了画面1のボタンで実施済み）
+  }
+});
+
+</script>
+</body>
+</html>
