@@ -421,7 +421,7 @@ timeline.push({
       'style="display:block;width:80%;margin:10px auto;">' +
     '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_3" placeholder="3つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
-    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">3つ書いたら Enter（return）キーで，次に進みます。</p>',
+    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Enter（return）キーで，次に進みます。</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -919,9 +919,6 @@ timeline.push({
   stimulus:
     '<div style="text-align:center;padding:40px 20px;">' +
       '<p style="color:#ddd;font-size:1em;">' +
-        '保存されたファイルは，お手数ですが <b>tomokolla@gmail.com</b> 宛てにメールに添付してお送りください。' +
-      '</p>' +
-      '<p style="color:#ddd;font-size:1em;margin-top:20px;">' +
         '続けて，下のリンクより簡単なアンケート（2〜3分程度）にお答えください。' +
       '</p>' +
       '<p style="margin-top:24px;">' +
