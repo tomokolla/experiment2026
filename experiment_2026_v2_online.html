@@ -180,8 +180,8 @@ jsPsych.data.addProperties({ group: GROUP });
 
 // 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
 var RECALL_TEXT = {
-  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：英会話で有用な語彙）。',
-  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：英会話で必要な語彙）。'
+  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：TOEICで有用な単語）。',
+  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：TOEICで必要な単語）。'
 };
 var ROLE_SENTENCE = {
   // 【2026/12/02修正】役割文を変更
@@ -421,7 +421,7 @@ timeline.push({
       'style="display:block;width:80%;margin:10px auto;">' +
     '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_3" placeholder="3つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
-    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Tab キーで次の欄へ移ります。3つ書いたら Enter（return）キーで次へ進みます</p>',
+    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">3つ書いたら Enter（return）キーで，次に進みます。</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
@@ -886,20 +886,17 @@ timeline.push({
         // 【2026/12/02追加】3つ目の保存先：学生の端末にもCSVを保存させる（ボタンを押して保存）
         show('<p style="color:#7CFC00;font-size:1.2em;">✅ 送信完了しました。</p>' +
              '<p style="color:#ddd;margin-top:16px;">下のボタンを押すと，ファイルが自動的に「ダウンロード」フォルダに保存されます。</p>' +
-             '<p style="color:#ddd;margin-top:8px;">保存されたファイルは，お手数ですが <b>tomokolla@gmail.com</b> 宛てにメールに添付してお送りください。</p>' +
              '<p style="margin-top:20px;"><button id="save-btn" class="jspsych-btn" style="font-size:1.1em;padding:12px 28px;">📥 データファイルを保存する</button></p>');
         document.getElementById('save-btn').addEventListener('click', function() {
+          // 【2026/12/15変更】保存確認画面を挟まず，そのままアンケート画面（メール添付の案内つき）へ
           saveLocal();
-          showSaved(function() {
-            display.innerHTML = '';
-            done({ send_status: 'success', submission_id: SUBMISSION_ID, local_file: FILE_NAME });
-          }, '次へ進む');
+          display.innerHTML = '';
+          done({ send_status: 'success', submission_id: SUBMISSION_ID, local_file: FILE_NAME });
         });
       }).catch(function() {
         saveLocal();
         show('<p style="color:#ff8080;font-size:1.2em;">⚠️ 送信に失敗しました。</p>' +
-             '<p style="color:#ddd;">お手数ですが，データのファイル（<b>' + FILE_NAME + '</b>）を <b>tomokolla@gmail.com</b> 宛てにメールに添付してお送りください。</p>' +
-             '<p style="color:#ddd;">データのファイルは，この端末に保存されています。</p>' +
+             '<p style="color:#ddd;">データのファイル（<b>' + FILE_NAME + '</b>）は，この端末に保存されています。</p>' +
              '<p style="margin-top:24px;">' +
                '<button id="retry-btn" class="jspsych-btn" style="margin:8px;">もう一度送信する</button>' +
                '<button id="skip-btn" class="jspsych-btn" style="margin:8px;">次へ進む</button>' +
@@ -922,6 +919,9 @@ timeline.push({
   stimulus:
     '<div style="text-align:center;padding:40px 20px;">' +
       '<p style="color:#ddd;font-size:1em;">' +
+        '保存されたファイルは，お手数ですが <b>tomokolla@gmail.com</b> 宛てにメールに添付してお送りください。' +
+      '</p>' +
+      '<p style="color:#ddd;font-size:1em;margin-top:20px;">' +
         '続けて，下のリンクより簡単なアンケート（2〜3分程度）にお答えください。' +
       '</p>' +
       '<p style="margin-top:24px;">' +

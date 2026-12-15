@@ -180,8 +180,8 @@ jsPsych.data.addProperties({ group: GROUP });
 
 // 想起課題・役割文の文言（促進焦点条件A／防止焦点条件B）
 var RECALL_TEXT = {
-  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：英会話で有用な語彙）。',
-  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：英会話で必要な語彙）。'
+  A: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を身につけたいと思いますか？具体的に3つ書いてください（例：TOEICで有用な単語）。',
+  B: '<span style="color:yellow;font-weight:bold;">語彙を学習するにあたり，</span>あなたはどのような語彙を忘れないようにしなければならないと思いますか？具体的に3つ書いてください（例：TOEICで必要な単語）。'
 };
 var ROLE_SENTENCE = {
   // 【2026/12/02修正】役割文を変更
@@ -421,7 +421,7 @@ timeline.push({
       'style="display:block;width:80%;margin:10px auto;">' +
     '<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="recall_3" placeholder="3つ目" required ' +
       'style="display:block;width:80%;margin:10px auto;">' +
-    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">Tab キーで次の欄へ移ります。3つ書いたら Enter（return）キーで次へ進みます</p>',
+    '<p style="color:#aaa;font-size:0.9em;margin-top:10px;">3つ書いたら Enter（return）キーで，次に進みます。</p>',
   button_label: '次へ',
   on_finish: function(d) {
     var r = typeof d.responses === 'string' ? JSON.parse(d.responses) : d.responses;
