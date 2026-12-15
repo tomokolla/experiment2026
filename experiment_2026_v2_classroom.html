@@ -629,6 +629,10 @@ for (var wi = 0; wi < MAIN_WORDS.length; wi++) {
       button_html:
         '<button class="jspsych-btn" ' +
         'style="min-width:56px;font-size:1.4em;margin:4px;padding:10px 14px;">%choice%</button>',
+      // 【2026/12/15追加】数字をキーボードで入力しようとする参加者がいたため，
+      // ボタンの下に「クリックしてください」の注意書きを追加
+      prompt:
+        '<p style="color:#aaa;font-size:0.8em;margin-top:10px;">↑ 数字をクリックしてください（キーボードには入力しないでください）</p>',
       on_finish: function(d) {
         d.word_id    = wd.word_id;
         d.word       = wd.word;
